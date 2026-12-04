@@ -31,7 +31,9 @@ public class SiebenSegment extends GrafikObjekt {
 	 * </pre>
 	 */
 	public void anzeigen(Graphics g) {
-
+		for(int i = 0; i < segment.length; i++) {
+			segment[i].anzeigen(g);
+		}
 	}
 
 	/**
@@ -42,8 +44,127 @@ public class SiebenSegment extends GrafikObjekt {
 	 * </pre>
 	 */
 	public void setzeWert(int zahl) {
-	
+		// Reset all segments
+		for(int i = 0; i < segment.length; i++) {
+			segment[i].ein = false; 
+		}
+		
+		switch( zahl )
+		{
+		case 0: 
+			segment[0].ein = true;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = true;
+			segment[4].ein = true;
+			segment[5].ein = true;
+			segment[6].ein = false;
+			
+			break; 
+			
+		case 1:
+			segment[0].ein = false;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = false;
+			segment[4].ein = false;
+			segment[5].ein = false;
+			segment[6].ein = false;
 
+			break; 
+			
+		case 2: 
+			segment[0].ein = true;
+			segment[1].ein = true;
+			segment[2].ein = false;
+			segment[3].ein = true;
+			segment[4].ein = true;
+			segment[5].ein = false;
+			segment[6].ein = true;
+			
+			break;
+			
+		case 3:
+			segment[0].ein = true;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = true;
+			segment[4].ein = false;
+			segment[5].ein = false;
+			segment[6].ein = true;
+			
+			break; 
+			
+		case 4: 
+			segment[0].ein = false;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = false;
+			segment[4].ein = false;
+			segment[5].ein = true;
+			segment[6].ein = true;
+			
+			break;
+			
+		case 5: 
+			segment[0].ein = true;
+			segment[1].ein = false;
+			segment[2].ein = true;
+			segment[3].ein = true;
+			segment[4].ein = false;
+			segment[5].ein = true;
+			segment[6].ein = true;
+			break; 
+			
+		case 6: 
+			segment[0].ein = false;
+			segment[1].ein = false;
+			segment[2].ein = true;
+			segment[3].ein = true;
+			segment[4].ein = true;
+			segment[5].ein = true;
+			segment[6].ein = true;
+			break; 
+			
+		case 7: 
+			segment[0].ein = true;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = false;
+			segment[4].ein = false;
+			segment[5].ein = false;
+			segment[6].ein = false;
+			break; 
+			
+		case 8: 
+			segment[0].ein = true;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = true;
+			segment[4].ein = true;
+			segment[5].ein = true;
+			segment[6].ein = true;
+			break; 
+			
+		case 9: 
+			segment[0].ein = true;
+			segment[1].ein = true;
+			segment[2].ein = true;
+			segment[3].ein = true;
+			segment[4].ein = false;
+			segment[5].ein = true;
+			segment[6].ein = true;
+			break; 
+			
+		default: 
+			segment[0].ein = false;
+			segment[1].ein = false;
+			segment[2].ein = false;
+			segment[3].ein = false;
+			segment[4].ein = false;
+			segment[5].ein = false;
+			segment[6].ein = false;
+			break; 
+		}
 	}
-
 }

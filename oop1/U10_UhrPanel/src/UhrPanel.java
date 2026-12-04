@@ -7,9 +7,6 @@ public class UhrPanel extends JPanel implements SimpleTimerListener  {
 	private static final long serialVersionUID = 1L;
 	private Uhr uhr = new Uhr(10, 10);
 	
-	
-	
-
 
 	private SimpleTimer timer;
 
@@ -19,9 +16,10 @@ public class UhrPanel extends JPanel implements SimpleTimerListener  {
 	 * </pre>
 	 */
 	public UhrPanel() {
-		
-		
-
+		// Create new timer and start it
+		timer = new SimpleTimer(1000); 
+		timer.addTimerListener(this);
+		timer.start();
 	}
 
 	/**
@@ -37,7 +35,7 @@ public class UhrPanel extends JPanel implements SimpleTimerListener  {
 		setBackground(Color.BLACK);
 
 		// Show the watch
-		
+		uhr.anzeigen(g);
 	}
 
 	/**
@@ -47,9 +45,10 @@ public class UhrPanel extends JPanel implements SimpleTimerListener  {
 	 * </pre>
 	 */
 	public void timerAction() {
+		// Set time
+		uhr.setzeZeit();
 		
-		
-		
-
+		// Repaint watch
+		repaint();
 	}
 }

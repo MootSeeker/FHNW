@@ -19,6 +19,7 @@ public class Uhr extends GrafikObjekt {
 	public Uhr(int x, int y) {
 		super(x, y);
 		
+		// Create all seven segments
 		siebenSegment[5] = new SiebenSegment(x + 8,y + 8);
 		siebenSegment[4] = new SiebenSegment(x + 68,y + 8);
 		siebenSegment[3] = new SiebenSegment(x + 132,y + 8);
@@ -38,8 +39,19 @@ public class Uhr extends GrafikObjekt {
 	 * </pre>
 	 */
 	public void anzeigen(Graphics g) {
+		// Draw all segments
+		for(int i = 0; i < siebenSegment.length; i++) {
+			siebenSegment[i].anzeigen(g); 
+		}
 		
-
+		// Set the color of the dots
+		g.setColor(Color.RED); 
+		
+		// Set the dots at the correct position
+		g.fillRect(x + 124, y + 32, 4, 4);
+		g.fillRect(x + 124, y + 72, 4, 4);
+		g.fillRect(x + 248, y + 32, 4, 4);
+		g.fillRect(x + 248, y + 72, 4, 4); 
 	}
 
 	/**
@@ -52,8 +64,22 @@ public class Uhr extends GrafikObjekt {
 	 * </pre>
 	 */
 	public void setzeZeit() {
-		
+		GregorianCalendar calendar = new GregorianCalendar(); 
+		stunde = calendar.get(Calendar.HOUR); 
+		minute = calendar.get(Calendar.MINUTE); 
+		sekunde = calendar.get(Calendar.SECOND); 
+	    
+		// Hours: 
+	    siebenSegment[5].setzeWert(stunde / 10);
+	    siebenSegment[4].setzeWert(stunde % 10);
 
+	    // Minutes:
+	    siebenSegment[3].setzeWert(minute / 10);
+	    siebenSegment[2].setzeWert(minute % 10);
+
+	    // Seconds:
+	    siebenSegment[1].setzeWert(sekunde / 10);
+	    siebenSegment[0].setzeWert(sekunde % 10);
 	}
 
 }
