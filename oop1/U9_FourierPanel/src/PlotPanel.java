@@ -33,9 +33,28 @@ public class PlotPanel extends JPanel {
 	 * </pre>
 	 */
 	public void paintComponent(Graphics g) {
-
+		int[] x = new int[signal.length];
+		int[] y = new int[signal.length];
+		
 		super.paintComponent(g);
-
+		
+		// Calculate point positions in plot
+		for(int k = 0; k < x.length; k++) {
+			x[k] = k; 
+			y[k] = (int)(200 - (100 * signal[k])); 
+		}
+		
+		// Draw Black lines for plot (x and y axis) 
+		g.setColor(Color.BLACK); 
+		((Graphics2D) g).setStroke(new BasicStroke(1));
+		
+		g.drawLine(0, 200, 650, 200);
+		g.drawLine(0, 0, 0, 400);
+ 
+		// Draw the signal
+		g.setColor(Color.BLUE); 
+		((Graphics2D) g).setStroke(new BasicStroke(3));
+		g.drawPolyline(x, y, signal.length); 
 	}
 
 	public void setSignal(double[] signal) {
