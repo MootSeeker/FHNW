@@ -31,7 +31,18 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 	 * </pre>
 	 */
 	public PlayPanel(JLabel jlPoints) {
+		this.jlPoints = jlPoints; 
 		
+		smiley = new Avatar(100, 400, "smiley.png"); 
+		monster = new Avatar(700, 100, "monster.png"); 
+		
+		addMouseMotionListener(this);
+		
+		for(int i = 0; i < sweets.length; i++) {
+			sweets[i] = generateSprite(); 
+		}
+		
+		timer.start(); 
 
 	}
 
@@ -41,8 +52,13 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 	 * </pre>
 	 */
 	private Sprite generateSprite() {
+		int xpos = 50 + (int) (Math.random() * 801);
+		int ypos = 50 + (int) (Math.random() * 351);
 		
-		return null; //damit Compiler happy
+		String Img; 
+		Img = new String("sweet" + (int) (Math.random() * 4) + ".png"); 
+		
+		return new Sprite(xpos, ypos, Img); 
 	}
 
 	/**
@@ -54,6 +70,13 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 		super.paintComponent(g);// gegeben
 		g.drawImage(imBackground, 0, 0, 900, 500, null);
 		
+		smiley.show(g);
+		monster.show(g);
+		
+		for(int i = 0; i < sweets.length; i++) {
+			sweets[i].show(g);
+		}
+		
 
 	}
 
@@ -64,7 +87,21 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 	 */
 	@Override
 	public void timerAction() {
-		
+		if(!pause) {
+			timerCounter++; 
+			smiley.filtPos(xSetValue, ySetValue, 0.8);
+			if(levelChanged) {
+				monster.setVelocity();
+				levelChanged = false; 
+			}
+			
+			smiley.update();
+			monster.update();
+			
+			swapSweetWithPoison();
+			checkMampfStatus();
+			repaint();
+		}
 	}
 
 	/**
@@ -73,7 +110,22 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 	 * </pre>
 	 */
 	private void checkMampfStatus() {
-		
+		for(int i = 0; i < sweets.length; i++) {
+			if(sweets[i].mampf(smiley)){
+				sweets[i] = generateSprite(); 
+				jlPoints.setText(Integer.toString(Sprite.points)); 
+				smiley.grow();
+			}
+			
+			if(sweets[i].mampf(monster)) {
+				sweets[i] = generateSprite();
+				monster.grow();
+			}
+			
+			if(smiley.mampf(monster)) {
+				this.pause = true; 
+			}
+		}
 	}
 
 	/**
@@ -83,7 +135,8 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 	 */
 	@Override
 	public void mouseMoved(MouseEvent e) {
-		
+		xSetValue = e.getX(); 
+		ySetValue = e.getY(); 
 	}
 
 	/**
@@ -92,7 +145,17 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 	 * </pre>
 	 */
 	private void swapSweetWithPoison() {
-		
+		if(timerCounter % 10 == 0) {
+			for(int i = 0; i < sweets.length; i++) {
+				if ((Math.random() < 0.2) && sweets[i].isTasty) {
+					sweets[i].species = "poison.png"; 
+					sweets[i].isTasty = false; 
+				} else {
+					sweets[i].species = "sweet" + (int) (Math.random() * 4) + ".png"; 
+					sweets[i].isTasty = true; 
+				}
+			}
+		}
 	}
 
 	// ---------------wird nicht benoetigt----------------

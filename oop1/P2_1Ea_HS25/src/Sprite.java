@@ -59,29 +59,17 @@ public class Sprite {
 		double d = Math.sqrt(Math.pow(avatar.x - this.x, 2) + Math.pow(avatar.y - this.y, 2));
 		
 		// Check if collision happened 
-		if( d >= (this.size + avatar.size) / 2.0) {
-			return false; // Too far away to eat
-		}
-		
-		// Check who eats who
-		if(this.species.equals(CANDY)) {
-			if(avatar.species.equals(SMILEY)) {
-				if(true == this.isTasty) {
-					points++; 
-				}else {
-					points--;
-				}
-			}else {
-				return true; 
+		if( d <= (this.size + avatar.size) / 2.0) {
+			if((true == avatar.isTasty) && (true == avatar.species.equals(SMILEY))) {
+				avatar.points++; 
+				
+			} else if(true == avatar.species.equals(SMILEY)) {
+				avatar.points -= 5; 
 			}
-		}
-		
-		// Check if smiley gets eaten by monster
-		if(this.species.equals(SMILEY) && avatar.species.equals(MONSTER)) {
 			return true; 
 		}
 		
-		return false;
+		return false; 
 	}
 
 	// ----bereits implementiert---------------------------------------

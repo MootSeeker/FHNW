@@ -13,9 +13,9 @@ public class Avatar extends Sprite {
 	 * </pre>
 	 */
 	public Avatar(int x, int y, String image) {
-		this.vx = x; 
-		this.vy = y; 
+		super(x, y, image);  
 		
+		setVelocity();
 
 	}
 	
@@ -25,6 +25,9 @@ public class Avatar extends Sprite {
 	 * - hier noch Methode sign() nach Aufgabenstellung ergaenzen
 	 * </pre>
 	 */
+	private int sign() {
+		return (Math.random() < 0.5) ? 1 : -1;
+	}
 	
 	/**
 	 * <pre>
@@ -32,7 +35,8 @@ public class Avatar extends Sprite {
 	 * </pre>
 	 */
 	public void setVelocity() {
-		
+		vx = sign() * 8 * level; 
+		vy = sign() * 8 * level; 
 	}
 
 	/**
@@ -41,7 +45,7 @@ public class Avatar extends Sprite {
 	 * </pre>
 	 */
 	public void show(Graphics g) {
-		
+		super.show(g);
 	}
 
 	
@@ -51,7 +55,8 @@ public class Avatar extends Sprite {
 	 * </pre>
 	 */
 	public void filtPos(int xSetValue, int ySetValue, double alpha) {
-		
+		x = (int)(alpha * x + (1 - alpha) * xSetValue); 
+		y = (int)(alpha * y + (1 - alpha) * ySetValue); 
 	}
 
 		
