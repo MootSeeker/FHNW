@@ -51,6 +51,7 @@ class Spickzettel {
  Shooter R40 R41 R11 R30 R21 R43 | BMI R43 R81 R80 R44 R70 | Personen R44 R50 R40
  Array R82 R42 | Fourier R84 R40 R41 R71 | Uhr R48 R32 R60 R11 | Pong R12 R13 R14 R51 R42 R60
  Monster (P2) R01 R02 R15 R16 R20 R23 R40 R41 R42 R44
+ HerosAndDevils (P2 HS23) R01 R02 R20 R23 R11 R31 R40 R41 R42 R43 R44 R50 R60 R80 R83
 */
 
 /*
@@ -234,6 +235,7 @@ class Spickzettel {
  Sekunden zählen (Periode 80 ms):   double sekunden = timerCounter * 80 / 1000.0;
  Countdown 60 s:   int rest = 60 - (int) sekunden;   if (rest <= 0) { pause = true; }
  FALLEN: - Keine Schleife in paintComponent zum Animieren (Lok springt sofort ans Ziel).
+         - new SimpleTimer(80) OHNE this -> läuft, aber timerAction wird NIE aufgerufen: new SimpleTimer(80, this)
          - Exception in timerAction (z.B. NullPointer) beendet den Timer still -> alles steht.
          - start() zweimal auf demselben Timer -> IllegalThreadStateException.
 */
@@ -444,7 +446,7 @@ class Spickzettel {
 =====================================================================================
  [R20] ABSTAND / BERÜHREN / FRESSEN    Suchwörter: Abstand, Distanz, berühren, Kollision, fressen,
                                        mampf, Pythagoras, Wurzel, Kreise, unterschiedliche Grösse
- Phrasen: Abstand berechnen | Kollision prüfen | Berührung prüfen | Kreise berühren | Monster frisst | Objekte berühren sich
+ Phrasen: Abstand berechnen | Kollision prüfen | Berührung prüfen | Kreise berühren | Monster frisst | Objekte berühren sich | Objekt kollidiert | zwei Objekte kollidieren | Kollision von zwei Objekten | strike | Wurf trifft
 =====================================================================================
  Formel:  d = Wurzel((x1 - x2)² + (y1 - y2)²)
  Berühren (Kreise, x/y = MITTE, size = Durchmesser):  d < (size1 + size2) / 2
@@ -464,6 +466,24 @@ class Spickzettel {
  }
  Aufrufe:  sweets[i].mampf(smiley)   sweets[i].mampf(monster)   smiley.mampf(monster)
  (Avatar extends Sprite -> ein Avatar hat mampf() auch und kann selbst gefressen werden)
+ OBJEKTE MIT width UND height (Rechtecke, x/y = MITTE) -> gleiche Formel wie Schläger [R13].
+ "Falls das throwingObject mit dem obj kollidiert" (P2 HS23 HerosAndDevils):
+ public boolean strike(Candidate obj) {                      // this = throwingObject
+     if (Math.abs(x - obj.x) < (width + obj.width) / 2
+             && Math.abs(y - obj.y) < (height + obj.height) / 2) {
+         if (obj.isVisible) {
+             isStrike = true;
+             x = obj.x;
+             y = obj.y;
+             if (strikeCounter < 1) { checkForPoints(obj.devil); }   // nur 1x Punkte pro Wurf
+             return true;
+         }
+     }
+     return false;
+ }
+ WELCHE FORMEL?  nur size / Durchmesser -> Kreis (mampf)      width + height -> Rechteck (strike)
+                 x/y = OBEN LINKS:  x < o.x + o.width && x + width > o.x
+                                    && y < o.y + o.height && y + height > o.y
  FALLE: Strings mit equals, nicht ==.   (size + avatar.size) / 2 mit .0 -> keine int-Division.
 */
 
@@ -1168,6 +1188,8 @@ class Spickzettel {
  4.0 / 3,  1.0 / 2,  5.0 / 16.0  -> bei Brüchen in Formeln IMMER .0
  (int) 3.99 = 3   (abschneiden)           (int) Math.round(3.5) = 4   (runden)
  (int) (getHeight() * 0.75)   -> ganze Klammer casten
+     "ein Zehntel der Differenz":  vx = (int) (0.1 * (xfinal - x));
+     FALSCH:  (int) 0.1 * (xfinal - x)  = 0 * …  = IMMER 0  -> Objekt bewegt sich nicht
  1 Nachkommastelle:  Math.round(wert * 10) / 10.0      2 Stellen: Math.round(wert * 100) / 100.0
  Anzeige:  String.format("%.2f", wert)
  Begrenzen:  if (wert > max) { wert = max; }  if (wert < min) { wert = min; }
@@ -1276,7 +1298,7 @@ class Spickzettel {
 =====================================================================================
  [R83] ARRAY ANLEGEN / INITIALISIEREN / FÜLLEN / DURCHLAUFEN
                                        Suchwörter: Array, Feld, new int[], Länge, length, Summe, Maximum
- Phrasen: Array initialisieren | Array anlegen | Array erstellen | Array deklarieren | Array füllen | Array durchlaufen | Array ausgeben | Array Länge | Länge des Arrays | Array mit Werten | Summe berechnen | Mittelwert | Durchschnitt | Maximum finden | Minimum finden | Array summieren | Element suchen | letztes Element | grösster Wert | kleinster Wert
+ Phrasen: Array initialisieren | Array anlegen | Array erstellen | Array deklarieren | Array füllen | Array durchlaufen | Array ausgeben | Array Länge | Länge des Arrays | Array mit Werten | Summe berechnen | Mittelwert | Durchschnitt | Maximum finden | Minimum finden | Array summieren | Element suchen | Elemente vertauschen | Array mischen | letztes Element | grösster Wert | kleinster Wert
 =====================================================================================
  LEER anlegen (Grösse fest, Inhalt Standardwert):
      int[] zahlen = new int[10];             // 10 Plätze, Index 0..9, alle 0
@@ -1307,6 +1329,10 @@ class Spickzettel {
          sweets[i] = new Sprite(100 + i * 50, 200, "sweet0.png");   // Objekte erzeugen
      }
  Kurzform nur zum Lesen:  for (int z : zahlen) { summe += z; }
+ Zwei Elemente vertauschen (shufflePos) - braucht eine Hilfsvariable:
+     int temp = xpos[i];   xpos[i] = xpos[index];   xpos[index] = temp;      // ypos genau gleich
+     Ohne temp geht ein Wert verloren -> am Schluss stehen überall die gleichen Positionen.
+ Zufälliger Index:  Random rand = new Random();  int index = rand.nextInt(i + 1);    // 0 .. i
  FALLEN: new int[10] -> letzter Index 9 (nicht 10).  Objekt-Array ist voller null bis du new aufrufst.
          Array-Grösse kann man nachher nicht ändern -> neues Array anlegen.
 
