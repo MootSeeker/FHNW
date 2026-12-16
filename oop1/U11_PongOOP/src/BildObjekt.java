@@ -38,7 +38,7 @@ public class BildObjekt {
 	 */
 	public void anzeigen(Graphics g) {
 		
-		g.drawImage(bild, this.x, this.y, null); 
+		g.drawImage(bild, this.x - breite / 2, this.y - hoehe / 2, null); 
 
 	}
 }

@@ -126,6 +126,11 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 				this.pause = true; 
 			}
 		}
+		
+		if(Sprite.points < -5) {
+			this.pause = true; 
+			System.out.println("Schade, zu viele Minuspunkte. Das Spiel ist vorbei!"); 
+		}
 	}
 
 	/**
@@ -148,10 +153,10 @@ public class PlayPanel extends JPanel implements SimpleTimerListener, MouseMotio
 		if(timerCounter % 10 == 0) {
 			for(int i = 0; i < sweets.length; i++) {
 				if ((Math.random() < 0.2) && sweets[i].isTasty) {
-					sweets[i].species = "poison.png"; 
+					sweets[i].setImage("poison.png"); 
 					sweets[i].isTasty = false; 
 				} else {
-					sweets[i].species = "sweet" + (int) (Math.random() * 4) + ".png"; 
+					sweets[i].setImage("sweet" + (int) (Math.random() * 4) + ".png"); 
 					sweets[i].isTasty = true; 
 				}
 			}

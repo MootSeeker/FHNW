@@ -28,7 +28,7 @@ public class Sprite {
 	public Sprite(int x, int y, String image) {
 		this.x = x; 
 		this.y = y; 
-		this.im = setImage(image); 
+		setImage(image); 
 		
 		if(image.startsWith(MONSTER)) {
 			species = MONSTER; 
@@ -44,8 +44,8 @@ public class Sprite {
 	 * - hier noch setImage() nach Aufgabenstellung ergaenzen
 	 * </pre>
 	 */
-	private Image setImage(String image) {
-		return Utility.loadResourceImage(image, size, size); 
+	public void setImage(String image) {
+		this.im = Utility.loadResourceImage(image, size, size); 
 	}
 
 
@@ -60,7 +60,7 @@ public class Sprite {
 		
 		// Check if collision happened 
 		if( d <= (this.size + avatar.size) / 2.0) {
-			if((true == avatar.isTasty) && (true == avatar.species.equals(SMILEY))) {
+			if((true == this.isTasty) && (true == avatar.species.equals(SMILEY))) {
 				avatar.points++; 
 				
 			} else if(true == avatar.species.equals(SMILEY)) {

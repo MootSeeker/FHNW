@@ -78,7 +78,13 @@ public class TopPanel extends JPanel implements ActionListener, ItemListener {
 	 */
 	@Override
 	public void actionPerformed(ActionEvent e) {
-
+		if(cakePanel.candidates[index].devil) {
+			cakePanel.candidates[index].devil = false; 
+		} else {
+			cakePanel.candidates[index].devil = true; 
+		}
+		
+		repaint(); 
 	}
 
 	/**
@@ -88,7 +94,8 @@ public class TopPanel extends JPanel implements ActionListener, ItemListener {
 	 */
 	@Override
 	public void itemStateChanged(ItemEvent e) {
-
+		index = cbCandidate.getSelectedIndex(); 
+		repaint(); 
 	}
 
 }

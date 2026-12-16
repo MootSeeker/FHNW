@@ -89,7 +89,11 @@ public class ThrowingObject extends GraphicObject {
 	public void update() {
 		if(!isStrike) {
 			x += vx; 
-			y += vy; 
+			if(vx != 0) {
+				y = (int)(calcACoeff() * x * x + calcBCoeff() * x + calcCCoeff()); // Parabel (Aufgabe 7)
+			} else {
+				y += vy; // Klick senkrecht ueber der Kanone: gerade hoch
+			}
 		} else {
 			strikeCounter++; 
 		}

@@ -13,7 +13,7 @@ public class BewegtesObjekt extends BildObjekt {
 	 * </pre>
 	 */
 	public BewegtesObjekt(int x, int y, Image bild) {
-		super(); 
+		super(x, y, bild); 
 		
 	}
 
@@ -24,10 +24,10 @@ public class BewegtesObjekt extends BildObjekt {
 	 * </pre>
 	 */
 	public BewegtesObjekt(int x, int y, double vx, double vy, Image bild) {
+		super(x, y, bild); 
+		
 		this.vx = vx; 
 		this.vy = vy; 
-		
-		super(x, y, bild); 		
 	}
 	
 	/**

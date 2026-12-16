@@ -45,13 +45,19 @@ public class SpielPanel extends JPanel implements SimpleTimerListener, KeyListen
 	 */
 	public void keyPressed(KeyEvent e) {
 		if(e.getKeyCode() == KeyEvent.VK_UP) {
-			if(schlaeger.y >= 55) schlaeger.y -= 20; 
-			else schlaeger.y = 55; 
+			schlaeger.y -= 20; 
 		}
 		
 		if(e.getKeyCode() == KeyEvent.VK_DOWN) {
-			if(schlaeger.y <= 545) schlaeger.y += 20;
-			else schlaeger.y = 545; 
+			schlaeger.y += 20; 
+		}
+		
+		if(schlaeger.y > 545) {
+			schlaeger.y = 545; 
+		}
+		
+		if(schlaeger.y < 55) {
+			schlaeger.y = 55; 
 		}
 		
 		repaint();
