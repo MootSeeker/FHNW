@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>OOP1 Prüfungsquiz</title>
+<meta name="claude:search" content="Quiz zur Vorbereitung auf die OOP1-Prüfung in Java und Swing mit 48 Fragen zu UML, GUI, Vererbung, Zeichnen, Timer, Kollision, Zufall und Fehlermeldungen. Es enthält Auswahlfragen, Fehlersuche im Code und Schreibaufgaben nach PseudoCode mit Musterlösung. Jede Antwort wird erklärt und verweist auf das passende Rezept im Spickzettel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#161719);
+  --ink:light-dark(#141414,#ececea);
+  --mute:light-dark(#5a5a55,#acaca6);
+  --rule:light-dark(#d2d2cb,#3f4043);
+  --band:light-dark(#ffe100,#3f3900);
+  --band-ink:light-dark(#141414,#fff3a3);
+  --panel:light-dark(#f6f6f2,#1f2123);
+  --uml:light-dark(#fffcd6,#2b2917);
+  --uml-rule:light-dark(#141414,#b9b27a);
+  --note:light-dark(#fff2a1,#443e0c);
+  --ok:light-dark(#0b57d0,#8ab4f8);
+  --ok-bg:light-dark(#e9f1fe,#1a2940);
+  --no:light-dark(#b3261e,#f2978f);
+  --no-bg:light-dark(#fdeeec,#3a2121);
+  --part:light-dark(#7a5600,#f0cf6a);
+  --kw:light-dark(#7f0055,#e08a45);
+  --str:light-dark(#2a00ff,#2fc9ad);
+  --com:light-dark(#3a7357,#9a9a9a);
+  --mono:Consolas,"Cascadia Mono",Menlo,"DejaVu Sans Mono",monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,"Segoe UI",sans-serif}
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding-inline:24px}
+h1,h2,h3,p,ul,table,pre{margin:0}
+h1{font-size:20px;line-height:1.25;font-weight:700}
+h2{font-size:clamp(24px,2.4vw,30px);line-height:1.2;font-weight:700;text-wrap:balance}
+h2:focus,h3:focus{outline:none}
+h3{font-size:16px;font-weight:700}
+p,h2,.txt{overflow-wrap:break-word}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+
+.band{background:var(--band);color:var(--band-ink)}
+.band .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;padding-block:14px}
+.band p{font-size:15px}
+.band label{display:flex;align-items:center;gap:10px;font-size:15px;max-width:100%}
+.band select{min-height:44px;min-width:0;max-width:100%;padding:6px 10px;border:1px solid var(--band-ink);border-radius:0;background:var(--bg);color:var(--ink);font-size:16px}
+
+main{flex:1;padding-block:18px 40px}
+.prog{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.prog p{white-space:nowrap;font-size:15px;color:var(--mute)}
+.track{display:flex;gap:3px;flex:1;height:8px}
+.track i{flex:1;background:var(--rule)}
+.track i.ok{background:var(--ok)}
+.track i.no{background:var(--no)}
+.track i.part{background:var(--part)}
+.track i.now{outline:2px solid var(--ink);outline-offset:1px}
+
+.q{display:grid;gap:24px 48px}
+.q>*{min-width:0}
+.ask,.ans,.fb{display:grid;gap:16px;align-content:start}
+.ask>*,.ans>*,.fb>*{min-width:0}
+.topic{color:var(--mute);font-size:15px;margin-bottom:-10px}
+.lead{font-size:18px;max-width:62ch}
+@media (min-width:1000px){.q{grid-template:"ask ans" auto "fb ans" 1fr/minmax(0,1fr) minmax(0,1fr)}.ask{grid-area:ask}.ans{grid-area:ans}.fb{grid-area:fb}}
+
+code{font-family:var(--mono);font-size:.94em}
+p code,.why code,.txt code,li code{background:var(--panel);padding:1px 4px;overflow-wrap:anywhere}
+.kw{color:var(--kw);font-weight:700}
+.str{color:var(--str)}
+.com{color:var(--com)}
+pre{font-family:var(--mono);font-size:14px;line-height:1.5;padding:12px 14px;overflow-x:auto;tab-size:4}
+pre code{font-size:inherit}
+pre.code{background:var(--panel)}
+pre.pseudo{background:var(--uml);white-space:pre-wrap}
+pre.konsole{border:1px solid var(--rule);color:var(--no);white-space:pre-wrap;overflow-wrap:anywhere}
+figure{margin:0;min-width:0}
+figcaption{font-size:14px;color:var(--mute);margin-bottom:4px}
+
+.uml{border:1px solid var(--uml-rule);background:var(--uml);font-size:15px;max-width:460px;overflow-x:auto}
+.uml p{text-align:center;font-weight:700;padding:6px 12px}
+.uml ul{list-style:none;padding:6px 12px;border-top:1px solid var(--uml-rule);white-space:nowrap}
+.uml u{text-underline-offset:3px}
+svg{display:block;width:100%;height:auto;font:16px "Schibsted Grotesk",system-ui,"Segoe UI",sans-serif}
+svg text{fill:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 12px;border:1px solid var(--rule);white-space:nowrap}
+th{font-weight:700;background:var(--panel)}
+
+.status{min-height:26px;font-size:17px;line-height:26px}
+.status b.ok,.tag.ok{color:var(--ok)}
+.status b.no,.tag.no{color:var(--no)}
+.status b.part{color:var(--part)}
+.opts{list-style:none;padding:0;display:grid;gap:10px}
+.opt{border:2px solid var(--rule)}
+.opt>button{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:10px 14px;cursor:pointer}
+.opt>button:focus-visible{outline:3px solid var(--ok);outline-offset:4px}
+.opt .n{flex:none;width:24px;height:24px;border:1px solid currentColor;font-size:14px;line-height:22px;text-align:center}
+.opt .txt{flex:1;min-width:0}
+.opt .blk{display:block;background:none;padding:0;font-size:14px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{flex:none;font-weight:700;font-size:15px}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.no{border-color:var(--no);background:var(--no-bg)}
+.done .opt>button{cursor:default}
+.why{padding:0 14px 12px 50px;font-size:15px}
+@media (hover:hover){.opts:not(.done) .opt>button:hover{background:var(--panel)}.lines:not(.done) .ln:hover{background:var(--uml)}}
+
+.lines{background:var(--panel);overflow-x:auto;padding-block:6px}
+.lines>div{min-width:max-content}
+.ln{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:30px;padding:0 12px 0 0;cursor:pointer;font-family:var(--mono);font-size:14px;white-space:pre}
+.ln:focus-visible{outline:3px solid var(--ok);outline-offset:-3px}
+.ln .n{flex:none;width:30px;text-align:right;color:var(--mute)}
+.ln code{flex:1;font-size:inherit}
+.done .ln{cursor:default}
+.ln.ok{background:var(--ok-bg);box-shadow:inset 0 0 0 2px var(--ok)}
+.ln.no{background:var(--no-bg);box-shadow:inset 0 0 0 2px var(--no)}
+@media (pointer:coarse){.ln{min-height:44px}}
+
+textarea{display:block;width:100%;padding:12px 14px;border:2px solid var(--rule);border-radius:0;background:var(--bg);font-family:var(--mono);font-size:16px;line-height:1.5;resize:vertical;tab-size:4;white-space:pre-wrap;overflow:auto}
+textarea:focus{outline:none;border-color:var(--ok)}
+textarea[readonly]{background:var(--panel)}
+.hint{font-size:14px;color:var(--mute)}
+@media (hover:none){.keys{display:none}}
+.checks{list-style:none;padding:0;display:grid}
+.checks label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:9px 0;border-top:1px solid var(--rule);cursor:pointer}
+.checks input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
+.box{display:grid;gap:10px;scroll-margin:16px 0 88px}
+
+.merk{background:var(--note);padding:12px 14px;font-weight:500}
+.merk code{background:none;padding:0}
+.src{font-size:14px;color:var(--mute)}
+
+.btn{min-height:44px;padding:9px 20px;border:2px solid var(--ink);border-radius:0;background:var(--bg);font-weight:700;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:disabled{border-color:var(--rule);color:var(--mute);cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--rule)}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+
+.end{display:grid;gap:28px;max-width:860px}
+.end>*{min-width:0}
+.end h2+p{margin-top:6px;font-size:18px}
+.mini{display:inline-flex;gap:3px;flex:none;height:auto;vertical-align:middle}
+.mini i{flex:none;width:12px;height:12px}
+.miss{list-style:none;padding:0;display:grid;gap:20px;margin-top:12px}
+.miss li{display:grid;gap:6px}
+.link{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding-block:10px}
+.link:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+@media (max-width:600px){
+  .wrap{padding-inline:16px}
+  .why{padding-left:14px}
+  .opt>button{flex-wrap:wrap}
+  .opt .tag{order:3;flex-basis:100%}
+  .band .wrap{gap:8px;padding-block:10px}
+  .band label{width:100%}
+  .band select{flex:1}
+  .band p{font-size:14px}
+  .foot .btn{flex:1}
+  th,td{padding:7px 9px}
+  .tops th:last-child,.tops td:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>OOP1 Prüfungsquiz</h1><p id="sub"></p></div>
+  <label>Runde <select id="round"></select></label>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer class="foot" id="foot"><div class="wrap">
+  <button class="btn" id="prev" type="button">Zurück</button>
+  <button class="btn main" id="next" type="button">Weiter</button>
+</div></footer>
+<script>
+{
+const Q = [{"id":"uml1","topic":"uml","titel":"setImage() nach Diagramm","q":"Die Klasse `Sprite` soll nach diesem Diagramm um `setImage()` ergänzt werden. Welche Umsetzung passt?","typ":"mc","uml":{"name":"Sprite","attrs":["# size : int = 70","- im : Image"],"ops":["+ setImage(image : String) : void"]},"opts":[{"c":"public void setImage(String image) {\n    im = Utility.loadResourceImage(image, size, size);\n}","ok":1},{"c":"private Image setImage(String image) {\n    return Utility.loadResourceImage(image, size, size);\n}","why":"`+` heisst public, und `: void` heisst: nichts zurückgeben, sondern `im` setzen. Als private ist die Methode im PlayPanel nicht aufrufbar."},{"c":"public void setImage(String image) {\n    Image im = Utility.loadResourceImage(image, size, size);\n}","why":"`Image` davor legt eine neue lokale Variable an. Das Attribut `im` bleibt unverändert."},{"c":"public void setImage(Image image) {\n    im = image;\n}","why":"Laut Diagramm ist der Parameter ein String, nämlich der Dateiname."}],"exp":"In deiner Monster-Lösung war `setImage()` zuerst private und gab ein Image zurück. Im PlayPanel hast du darum `species` auf \"poison.png\" gesetzt, und das Bild wechselte nie. Mit der richtigen Methode genügt dort `sweets[i].setImage(\"poison.png\");`.","merk":"`+` public, `-` private, `#` protected. Hinter dem Doppelpunkt steht der Rückgabetyp.","own":"Monster, Sprite.java","rz":"R02 R44"},{"id":"uml2","topic":"uml","titel":"Unterstrichenes Attribut","q":"Das Attribut `level` ist im Diagramm unterstrichen. Wie deklarierst du es?","typ":"mc","uml":{"name":"Avatar","attrs":["# vx : int","# vy : int","_+ level : int = 1"],"ops":["+ setVelocity() : void"]},"opts":[{"c":"public static int level = 1;","ok":1},{"c":"public int level = 1;","why":"Unterstrichen heisst static. So hätte jedes Objekt seinen eigenen Level, und `Avatar.level = 2;` kompiliert nicht."},{"c":"protected static int level = 1;","why":"`#` wäre protected. Hier steht `+`, also public."},{"c":"public static final int level = 1;","why":"`final` macht daraus eine Konstante. `Avatar.level = 2;` geht dann nicht mehr."}],"exp":"Ein statisches Attribut gibt es nur einmal für die ganze Klasse. Von aussen greifst du über den Klassennamen zu: `Avatar.level`, `Sprite.points`, `PlayPanel.WIDTH`.","merk":"Unterstrichen = `static`. Zugriff über den Klassennamen.","rz":"R02 R62"},{"id":"uml3","topic":"uml","titel":"Kopfzeile der Klasse","q":"Schreib die Kopfzeile der Klasse `SpielPanel`, also die Zeile mit `class`.","typ":"write","svg":"klasse","sol":"public class SpielPanel extends JPanel\n        implements SimpleTimerListener, MouseMotionListener {","crit":[{"t":"`extends JPanel` für das leere Dreieck","re":"extendsJPanel"},{"t":"`implements` für beide Kreise, mit Komma getrennt","re":"implements(SimpleTimerListener,MouseMotionListener|MouseMotionListener,SimpleTimerListener)"},{"t":"`extends` steht vor `implements`","re":"classSpielPanelextendsJPanelimplements"}],"exp":"Danach verlangt Eclipse alle Methoden der Schnittstellen, auch die leeren: `timerAction()`, `mouseMoved()` und `mouseDragged()`.","merk":"Leeres Dreieck = `extends` (nur eine Klasse). Kreis = `implements` (beliebig viele).","rz":"R02"},{"id":"uml4","topic":"uml","titel":"Unterschreiten richtig lesen","q":"Das Spiel soll stoppen, sobald -5 Punkte unterschritten sind. Ein Poison kostet 5 Punkte. Welche Bedingung ist richtig?","typ":"mc","opts":[{"c":"if (Sprite.points < -5) { pause = true; }","ok":1},{"c":"if (Sprite.points <= -5) { pause = true; }","why":"Stoppt schon bei genau -5. Unterschritten heisst kleiner als -5."},{"c":"if (Sprite.points > -5) { pause = true; }","why":"Stoppt sofort, denn 0 Punkte sind schon mehr als -5."},{"c":"if (Sprite.points == -5) { pause = true; }","why":"Von -4 geht es mit einem Poison direkt auf -9. Die -5 wird übersprungen."}],"exp":"Dieser Schritt fehlte in deiner Monster-Lösung in `checkMampfStatus()`, samt der Nachricht auf der Konsole.","merk":"Unterschreiten `<`, erreichen `<=`, überschreiten `>`.","own":"Monster, checkMampfStatus()","rz":"R23 R01"},{"id":"gui1","topic":"gui","titel":"add() vergessen","q":"Welche Zeile setzt diese Tabelle um?","typ":"mc","table":[["Element","x","y","Breite","Höhe"],["JButton btStartStop","250","550","100","30"]],"opts":[{"c":"add(btStartStop).setBounds(250, 550, 100, 30);","ok":1},{"c":"btStartStop.setBounds(250, 550, 100, 30);","why":"Platziert den Button, fügt ihn aber nicht hinzu. Er bleibt unsichtbar, ohne Fehlermeldung."},{"c":"add(btStartStop).setBounds(250, 550, 350, 580);","why":"`setBounds` will Breite und Höhe, nicht die Ecke unten rechts."},{"c":"add(btStartStop).setBounds(100, 30, 250, 550);","why":"Die Reihenfolge ist x, y, Breite, Höhe, genau wie in der Tabelle."}],"exp":"Im HeaderPanel des Monsters hattest du zuerst nur `setBounds` ohne `add`, das Fenster blieb leer. Einmal am Anfang braucht es auch `setLayout(null);`.","merk":"`add(element).setBounds(x, y, Breite, Höhe);`","own":"Monster, HeaderPanel","rz":"R40"},{"id":"gui2","topic":"gui","titel":"Level aus der ComboBox","q":"Das gewählte Item von `cbLevel` (\"1\", \"2\" oder \"3\") soll ins statische Attribut `level` der Klasse `Avatar`.","typ":"mc","opts":[{"c":"Avatar.level = Integer.parseInt((String) cbLevel.getSelectedItem());","ok":1},{"c":"Avatar.level = cbLevel.getSelectedItem();","why":"Eclipse meldet: cannot convert from Object to int."},{"c":"Avatar.level = (int) cbLevel.getSelectedItem();","why":"Kompiliert, stürzt aber mit ClassCastException ab: Das Item ist ein String."},{"c":"Avatar.level = cbLevel.getSelectedIndex();","why":"Der Index beginnt bei 0. Level 1 ergibt 0, und das Monster steht still."}],"exp":"`getSelectedItem()` liefert ein Object. Zuerst auf String casten (oder `.toString()`), dann in eine Zahl umwandeln.","merk":"Item holen, auf String casten, `Integer.parseInt`.","rz":"R41 R71"},{"id":"gui3","topic":"gui","titel":"Pause toggeln","q":"Der Button soll das Attribut `pause` von `playPanel` toggeln. Was gehört in `actionPerformed()`?","typ":"mc","opts":[{"c":"playPanel.pause = !playPanel.pause;","ok":1},{"c":"!playPanel.pause;","why":"Kein gültiger Befehl, das Ergebnis wird nirgends gespeichert: Compilerfehler."},{"c":"playPanel.pause = false;","why":"Startet das Spiel, stoppt es aber nie wieder."},{"c":"if (playPanel.pause) {\n    playPanel.pause = false;\n}\nif (!playPanel.pause) {\n    playPanel.pause = true;\n}","why":"Ohne `else` macht das zweite `if` das erste sofort rückgängig. `pause` ist danach immer true."}],"exp":"`!` dreht den Wert um, `=` speichert ihn. Die lange Variante geht auch, aber nur mit `else`.","merk":"Toggeln: `x = !x;`","rz":"R42"},{"id":"gui4","topic":"gui","titel":"Zwei leere Methoden im TopPanel","q":"Diese zwei Methoden waren in deinem `TopPanel` leer. Schreib beide.","typ":"write","pseudo":"actionPerformed(ActionEvent e)\n - dreht das Attribut devil des Kandidaten an der Stelle index um\n   (candidates ist ein Array im cakePanel)\n - löst Neuzeichnen aus\n\nitemStateChanged(ItemEvent e)\n - schreibt den gewählten Index von cbCandidate ins Attribut index\n - löst Neuzeichnen aus","sol":"public void actionPerformed(ActionEvent e) {\n    cakePanel.candidates[index].devil = !cakePanel.candidates[index].devil;\n    repaint();\n}\n\npublic void itemStateChanged(ItemEvent e) {\n    index = cbCandidate.getSelectedIndex();\n    repaint();\n}","crit":[{"t":"Zugriff über `cakePanel.candidates[index].devil`","re":"cakePanel\\.candidates\\[index\\]\\.devil"},{"t":"`devil` wird umgedreht, mit `!` oder if/else","re":"devil=!|devil=false;\\}?else.*devil=true;|devil=true;\\}?else.*devil=false;"},{"t":"`index = cbCandidate.getSelectedIndex();`","re":"index=(this\\.)?cbCandidate\\.getSelectedIndex\\(\\);"},{"t":"`repaint();` in beiden Methoden","re":"repaint\\(\\);.*repaint\\(\\);"}],"exp":"Ohne `repaint()` ändert sich nur das Attribut. Bild und Textfeld bleiben alt, weil sie erst in `paintComponent()` gesetzt werden.","merk":"Attribut geändert, dann `repaint();`.","own":"HerosAndDevils, TopPanel","rz":"R42 R41"},{"id":"gui5","topic":"gui","titel":"Punkte ins Label","q":"Der Punktestand soll im Label `jlPoints` stehen.","typ":"mc","opts":[{"c":"jlPoints.setText(\"Points : \" + Sprite.points);","ok":1},{"c":"jlPoints = \"Points : \" + Sprite.points;","why":"Eclipse meldet: cannot convert from String to JLabel. Den Text änderst du nur mit `setText`."},{"c":"jlPoints.setText(Sprite.points);","why":"`setText` verlangt einen String, `points` ist ein int: Compilerfehler."},{"c":"jlPoints.setText(\"Points : \") + Sprite.points;","why":"Die Klammer schliesst zu früh: Compilerfehler."}],"exp":"Text plus Zahl ergibt einen String. Soll nur die Zahl dastehen: `Integer.toString(Sprite.points)`.","merk":"Label und Textfeld: `setText(String)`.","rz":"R43"},{"id":"gui6","topic":"gui","titel":"ItemListener feuert doppelt","q":"In `cbLevel` wechselst du von 1 auf 2. Wie oft läuft `itemStateChanged()`?","typ":"mc","opts":[{"t":"Zweimal","ok":1},{"t":"Einmal","why":"Swing meldet beide Änderungen: 1 abgewählt und 2 gewählt."},{"t":"Dreimal, einmal pro Item","why":"Gemeldet werden nur die Items, die sich ändern."},{"t":"Gar nicht, erst beim Klick auf Start","why":"Der ItemListener reagiert sofort auf die Auswahl."}],"exp":"Beim Setzen von `level` stört das nicht. Beim Zählen oder Umschalten schon. Dann hilft `if (e.getStateChange() == ItemEvent.SELECTED) { ... }`.","merk":"Ein Wechsel in der ComboBox löst zwei Events aus.","rz":"R41"},{"id":"gui7","topic":"gui","titel":"Der Maus folgen","q":"Eine Figur soll der Maus folgen, ohne dass eine Taste gedrückt ist. Was braucht das Panel?","typ":"mc","opts":[{"t":"`implements MouseMotionListener` und im Konstruktor `addMouseMotionListener(this);`","ok":1},{"t":"`implements MouseListener` und im Konstruktor `addMouseListener(this);`","why":"Der MouseListener meldet Klicks, keine Bewegung."},{"t":"`implements MouseMotionListener` und die Methode `mouseMoved()`, mehr nicht","why":"Ohne Registrierung wird `mouseMoved()` nie aufgerufen. Eine Fehlermeldung gibt es nicht."},{"t":"`implements MouseMotionListener`, registrieren und die Position in `mouseDragged()` setzen","why":"`mouseDragged()` kommt nur bei gedrückter Taste."}],"exp":"In `mouseMoved()` merkst du dir nur das Ziel: `xSetValue = e.getX();`. Bewegt wird die Figur in `timerAction()`.","merk":"Klick = MouseListener. Bewegung = MouseMotionListener.","rz":"R50 R16"},{"id":"kl1","topic":"klasse","titel":"super(...) fehlt","q":"`Sprite` hat auch einen leeren Konstruktor `Sprite() { }`. Was passiert bei `new Avatar(100, 400, \"smiley.png\")`?","typ":"mc","code":"public class Avatar extends Sprite {\n    public Avatar(int x, int y, String image) {\n        setVelocity();\n    }\n}","opts":[{"t":"Es kompiliert, aber x und y sind 0 und es gibt kein Bild.","ok":1},{"t":"Compilerfehler, weil `super(...)` fehlt.","why":"Nur wenn die Elternklasse keinen leeren Konstruktor hat. Hier ruft Java still `Sprite()` auf."},{"t":"Alles in Ordnung, der Smiley steht bei 100/400.","why":"Die Parameter werden nirgends weitergegeben."},{"t":"x und y stimmen, nur das Bild fehlt.","why":"Auch x und y setzt nur der Konstruktor `Sprite(x, y, image)`."}],"exp":"Die Kindklasse reicht die Werte selbst weiter: `super(x, y, image);` als erste Zeile. In deinem Pong stand im ersten Konstruktor von `BewegtesObjekt` nur `super();`. So gingen x, y und bild verloren.","merk":"\"Setzt Attribute der Elternklasse\" heisst `super(x, y, image);`.","own":"Pong, BewegtesObjekt","rz":"R60"},{"id":"kl2","topic":"klasse","titel":"super(...) nicht zuerst","q":"So stand dieser Konstruktor in deinem Pong, und in deinem Eclipse lief er auch. Warum gehört `super(...)` trotzdem an den Anfang?","typ":"mc","code":"public BewegtesObjekt(int x, int y, double vx, double vy, Image bild) {\n    this.vx = vx;\n    this.vy = vy;\n    super(x, y, bild);\n}","opts":[{"t":"Vor Java 25 ist das ein Compilerfehler, `super(...)` muss dort zuerst stehen.","ok":1},{"t":"`super(...)` setzt vx und vy wieder auf 0.","why":"Der Konstruktor von `BildObjekt` kennt vx und vy gar nicht. Die Werte bleiben."},{"t":"x, y und bild kommen so nicht bei `BildObjekt` an.","why":"Doch, `super(x, y, bild)` gibt sie weiter. Es geht nur um die Reihenfolge."},{"t":"Statt `this.vx` muss es `super.vx` heissen.","why":"vx ist ein Attribut von `BewegtesObjekt` selbst, `this.vx` stimmt."}],"exp":"Dein Eclipse ist auf Java 25 eingestellt, dort ist Code vor `super(...)` erlaubt. Öffnet jemand deine Abgabe mit einer älteren Version, kompiliert sie nicht.","merk":"`super(...)` immer als erste Zeile.","own":"Pong, BewegtesObjekt","rz":"R60"},{"id":"kl3","topic":"klasse","titel":"this vergessen","q":"Nach `new Figur(100, 400)`: Welchen Wert hat das Attribut `x`?","typ":"mc","code":"public class Figur {\n    protected int x, y;\n\n    public Figur(int x, int y) {\n        x = x;\n        y = y;\n    }\n}","opts":[{"c":"0","ok":1},{"c":"100","why":"Nur mit `this.x = x;`. Ohne `this` ist auf beiden Seiten der Parameter gemeint."},{"c":"400","why":"Vertauscht wird nichts. Die Attribute werden gar nicht gesetzt."},{"t":"Compilerfehler","why":"Eclipse warnt nur gelb: The assignment to variable x has no effect."}],"exp":"Der Parameter verdeckt das Attribut mit gleichem Namen. Das Attribut behält seinen Startwert 0.","merk":"Attribut links: `this.x = x;`","rz":"R60"},{"id":"kl4","topic":"klasse","titel":"Reihenfolge beim Erzeugen","q":"Was gibt `new SmartPerson(\"Hans\")` aus?","typ":"mc","code":"class Person {\n    public Person(String name) {\n        System.out.print(\"A \");\n    }\n}\n\nclass SmartPerson extends Person {\n    private int x = 5;\n\n    public SmartPerson(String name) {\n        super(name);\n        System.out.print(\"B\" + x + \" \");\n        x = 7;\n        System.out.print(\"C\" + x);\n    }\n}","opts":[{"c":"A B5 C7","ok":1},{"c":"B5 C7 A","why":"Der Konstruktor der Elternklasse läuft zuerst, nicht zuletzt."},{"c":"A B0 C7","why":"Die Startwerte der Attribute werden direkt nach `super(...)` gesetzt, also vor dieser Ausgabe."},{"c":"A B7 C7","why":"`x = 7` kommt erst nach der Ausgabe von B."}],"exp":"Reihenfolge: Konstruktor der Elternklasse, dann Startwerte der eigenen Attribute (`x = 5`), dann der Rest des eigenen Konstruktors (`x = 7`).","merk":"Eltern, eigene Attribute, eigener Konstruktor.","rz":"R60"},{"id":"kl5","topic":"klasse","titel":"Sprite oder Avatar?","q":"`Avatar` erbt von `Sprite`, `sweets` ist ein `Sprite[]`, `smiley` und `monster` sind Avatare. Welcher Aufruf kompiliert nicht?","typ":"mc","code":"public boolean mampf(Avatar avatar)    // in der Klasse Sprite","opts":[{"c":"smiley.mampf(sweets[0])","ok":1},{"c":"sweets[0].mampf(smiley)","why":"Das geht: Das Sweet wird vom Smiley gefressen."},{"c":"smiley.mampf(monster)","why":"Das geht: Der Smiley erbt `mampf()` von Sprite und wird vom Monster gefressen."},{"c":"monster.mampf(smiley)","why":"Das geht, heisst aber: Das Monster wird vom Smiley gefressen."}],"exp":"Verlangt ist ein Avatar, `sweets[0]` ist nur ein Sprite. Jeder Avatar ist ein Sprite, aber nicht jedes Sprite ein Avatar.","merk":"Links vom Punkt: wer gefressen wird. In der Klammer: wer frisst.","rz":"R20 R60"},{"id":"kl6","topic":"klasse","titel":"Neue Klasse nach PseudoCode","q":"Schreib Konstruktor, `setVelocity()` und `sign()` der Klasse `Schlitten`. Sie erbt von `Figur`.","typ":"write","uml":{"name":"Schlitten","attrs":["# vx : int","# vy : int","_+ level : int = 1"],"ops":["+ Schlitten(x : int, y : int, bild : String)","+ setVelocity() : void","- sign() : int"]},"pseudo":"Schlitten(int x, int y, String bild)\n - setzt Attribute der Elternklasse\n - ruft setVelocity() auf\n\nsetVelocity()\n - setzt vx und vy mit Hilfe von sign() auf ± (6 * level)\n\nsign()\n - gibt mit 50 % Wahrscheinlichkeit 1 zurück, sonst -1","sol":"public Schlitten(int x, int y, String bild) {\n    super(x, y, bild);\n    setVelocity();\n}\n\npublic void setVelocity() {\n    vx = sign() * 6 * level;\n    vy = sign() * 6 * level;\n}\n\nprivate int sign() {\n    if (Math.random() < 0.5) {\n        return 1;\n    }\n    return -1;\n}","crit":[{"t":"`super(x, y, bild);` als erste Zeile im Konstruktor","re":"(^|\\{)super\\(x,y,bild\\);"},{"t":"`sign()` für vx und vy je einzeln aufgerufen","re":"(?=.*vx=[^;]*sign\\(\\))(?=.*vy=[^;]*sign\\(\\))"},{"t":"`Math.random() < 0.5`","re":"Math\\.random\\(\\)(<=?|>=?)0?\\.5|0?\\.5(<=?|>=?)Math\\.random\\(\\)|\\(int\\)\\(Math\\.random\\(\\)\\*2\\)"},{"t":"gibt 1 oder -1 zurück","re":"return\\(?\\+?1\\)?;.*return\\(?-1\\)?;|return\\(?-1\\)?;.*return\\(?\\+?1\\)?;|\\?\\(?\\+?1\\)?:\\(?-1|\\?\\(?-1\\)?:\\(?\\+?1|=\\(?-?1\\)?;.*=\\(?-?1\\)?;.*return\\w+;"},{"t":"`private int sign()` wie im Diagramm","re":"privateintsign\\(\\)"}],"exp":"Rufst du `sign()` nur einmal auf, fliegt der Schlitten immer nur auf der einen Diagonale.","merk":"Zufälliges Vorzeichen: `sign() * Tempo`, für vx und vy getrennt.","rz":"R15 R60"},{"id":"zn1","topic":"zeichnen","titel":"Bildmitte als Referenz","q":"x/y ist die Bildmitte. Welche Zeile zeichnet das Bild an den richtigen Ort?","typ":"mc","svg":"mitte","opts":[{"c":"g.drawImage(bild, x - breite / 2, y - hoehe / 2, null);","ok":1},{"c":"g.drawImage(bild, x, y, null);","why":"`drawImage` beginnt oben links. Das Bild rutscht eine halbe Breite nach rechts und eine halbe Höhe nach unten."},{"c":"g.drawImage(bild, x + breite / 2, y + hoehe / 2, null);","why":"Falsche Richtung, das Bild rutscht noch weiter nach rechts unten."},{"c":"g.drawImage(bild, (x - breite) / 2, (y - hoehe) / 2, null);","why":"Die Klammer halbiert auch die Position."}],"exp":"In deinem Pong zeichnete `anzeigen()` ab x/y, aber `kollisionTesten()` rechnete mit der Mitte. Darum prallte der Ball über dem Schläger ohne Berührung ab und flog unten durch ihn hindurch.","merk":"Mitte als Referenz: minus halbe Breite, minus halbe Höhe.","own":"Pong, BildObjekt.anzeigen()","rz":"R44 R47"},{"id":"zn2","topic":"zeichnen","titel":"Nur der Hintergrund ist sichtbar","q":"Das Fenster zeigt nur den Hintergrund, keine Figuren. Welche Zeile steht am falschen Ort?","typ":"line","bug":8,"code":"public void paintComponent(Graphics g) {\n    super.paintComponent(g);\n    smiley.show(g);\n    monster.show(g);\n    for (int i = 0; i < sweets.length; i++) {\n        sweets[i].show(g);\n    }\n    g.drawImage(imBackground, 0, 0, 900, 500, null);\n}","fix":"super.paintComponent(g);\ng.drawImage(imBackground, 0, 0, 900, 500, null);\nsmiley.show(g);","exp":"Gezeichnet wird der Reihe nach, das Letzte liegt zuoberst. Das Hintergrundbild kommt deshalb direkt nach `super.paintComponent(g);`.","merk":"Hintergrund zuerst, Figuren danach.","rz":"R44 R46"},{"id":"zn3","topic":"zeichnen","titel":"Schleife statt Timer","q":"Die Lok soll langsam nach links fahren. Sie springt aber sofort ans Ziel. Was hilft?","typ":"mc","code":"public void paintComponent(Graphics g) {\n    super.paintComponent(g);\n    g.fillRect(x, y, 100, 60);\n    while (x > 200) {\n        x--;\n    }\n}","opts":[{"t":"In `timerAction()` pro Tick ein Schritt: `if (x > 200) { x--; } repaint();`. In `paintComponent()` nur zeichnen.","ok":1},{"t":"In der Schleife nach `x--;` ein `Thread.sleep(10);`.","why":"Blockiert das Fenster. Neu gezeichnet wird erst, wenn die Schleife fertig ist."},{"t":"In der Schleife nach `x--;` ein `repaint();`.","why":"`repaint()` meldet das Neuzeichnen nur an. Gezeichnet wird erst nach der Schleife."},{"t":"Die ganze Schleife nach `timerAction()` verschieben.","why":"Dann läuft sie in einem einzigen Tick durch. Der Sprung bleibt."}],"exp":"Das war der Fehler in deiner ersten Prüfung. Der Timer ist die Schleife: Jeder Tick macht genau einen Schritt.","merk":"`timerAction()` rechnet und ruft `repaint()`. `paintComponent()` zeichnet nur.","own":"Erste Prüfung, Lokomotive","rz":"R11"},{"id":"zn4","topic":"zeichnen","titel":"paintComponent() nach PseudoCode","q":"Schreib den Rumpf von `paintComponent()`. Die Zeile `super.paintComponent(g);` steht schon da.","typ":"write","pseudo":" - setzt Malfarbe auf GRAY\n - malt an jeder Position xpos[i], ypos[i] ein gefülltes Quadrat\n   mit Seitenlänge 60 (xpos/ypos ist die Mitte)\n - malt alle geschenke mit anzeigen(g)\n - falls schneeball nicht null ist\n   - malt schneeball mit anzeigen(g)","sol":"g.setColor(Color.GRAY);\nfor (int i = 0; i < xpos.length; i++) {\n    g.fillRect(xpos[i] - 30, ypos[i] - 30, 60, 60);\n}\nfor (int i = 0; i < geschenke.length; i++) {\n    geschenke[i].anzeigen(g);\n}\nif (schneeball != null) {\n    schneeball.anzeigen(g);\n}","crit":[{"t":"`g.setColor(Color.GRAY);` vor dem Zeichnen","re":"g\\.setColor\\(Color\\.(GRAY|gray)\\);.*fillRect"},{"t":"Ecke = Mitte minus 30: `xpos[i] - 30, ypos[i] - 30, 60, 60`","re":"fillRect\\(xpos\\[\\w+\\]-(30|60/2),ypos\\[\\w+\\]-(30|60/2),60,60\\)"},{"t":"Schleife über `geschenke` mit `i < geschenke.length`","re":"<geschenke\\.length;.*geschenke\\[\\w+\\]\\.anzeigen\\(g\\)|:geschenke\\)"},{"t":"`if (schneeball != null)` vor `anzeigen(g)`","re":"if\\(+(schneeball!=null|null!=schneeball)\\)+\\{?schneeball\\.anzeigen\\(g\\)"}],"exp":"Ohne die Prüfung auf null stürzt das Zeichnen ab, solange noch kein Schneeball geworfen wurde.","merk":"Array zeichnen: for-Schleife. Objekt, das fehlen kann: zuerst `!= null`.","rz":"R46 R23"},{"id":"ti1","topic":"timer","titel":"timerAction() kommt nie","q":"Das Programm läuft ohne Fehler, aber `timerAction()` wird nie aufgerufen. Was fehlt?","typ":"mc","code":"public SpielPanel() {\n    timer = new SimpleTimer(80);\n    timer.start();\n}","opts":[{"t":"Der Listener: `new SimpleTimer(80, this)`","ok":1},{"t":"`timer.run();` statt `timer.start();`","why":"`run()` läuft als Endlosschleife im gleichen Thread. Das Programm hängt."},{"t":"Ein `repaint();` nach `timer.start();`","why":"Zeichnet einmal neu, ruft aber `timerAction()` nicht auf."},{"t":"Ein zweites `timer.start();`","why":"Das gibt eine IllegalThreadStateException."}],"exp":"Der Timer muss wissen, wen er aufrufen soll. Das ist das Panel selbst, also `this`. In deiner Uhr steht die andere Variante: `timer.addTimerListener(this);`.","merk":"`new SimpleTimer(periode, this)` und dann `start()`.","rz":"R11"},{"id":"ti2","topic":"timer","titel":"Zuerst bewegen, dann begrenzen","q":"Der Schläger darf nicht höher als y = 55 stehen. Er steht auf y = 60, und du drückst einmal Pfeil hoch. Wo steht er danach?","typ":"mc","code":"if (e.getKeyCode() == KeyEvent.VK_UP) {\n    if (schlaeger.y >= 55) schlaeger.y -= 20;\n    else schlaeger.y = 55;\n}","opts":[{"c":"40","ok":1},{"c":"55","why":"Begrenzt wird erst beim nächsten Tastendruck, weil die Prüfung vor der Bewegung steht."},{"c":"60","why":"60 ist grösser als 55, also wird bewegt."},{"c":"80","why":"y wächst nach unten. Hoch heisst minus 20."}],"fix":"if (e.getKeyCode() == KeyEvent.VK_UP) {\n    schlaeger.y -= 20;\n}\nif (schlaeger.y < 55) {\n    schlaeger.y = 55;\n}","exp":"So stand es in deinem Pong: Der Schläger rutschte 15 px zu hoch und sprang beim nächsten Druck zurück auf 55.","merk":"Erst bewegen, dann begrenzen.","own":"Pong, keyPressed()","rz":"R51"},{"id":"ti3","topic":"timer","titel":"Unten abprallen","q":"`rect` ist `new Rectangle(5, 5, 980, 590)`, x/y ist die Ballmitte. Welche Bedingung erkennt den unteren Rand?","typ":"mc","opts":[{"c":"if (y > rect.y + rect.height - hoehe / 2)","ok":1},{"c":"if (y + rect.height / 2 > 1000)","why":"`rect.height / 2` ist das halbe Spielfeld, nicht der halbe Ball. Das greift erst ab y = 706, da ist der Ball längst weg."},{"c":"if (y < rect.y + rect.height - hoehe / 2)","why":"y wächst nach unten. So dreht der Ball mitten im Feld bei jedem Tick um."},{"c":"if (y > rect.y + rect.height)","why":"Prüft nur die Mitte. Der Ball taucht halb ein, bevor er abprallt."}],"exp":"Die Grenze ist die Unterkante minus ein halber Ball, bei 50 px Höhe also 5 + 590 - 25 = 570. Danach `vy *= -1;` und y auf genau diese Grenze setzen. In deinem Pong stand die Variante mit 1000.","merk":"Rand minus halbe Grösse. Umdrehen und auf den Rand setzen.","own":"Pong, Ball.update()","rz":"R12"},{"id":"ti4","topic":"timer","titel":"Gefiltert der Maus folgen","q":"`alpha` ist 0.8, der Smiley steht bei x = 100, die Maus bei 600. Wo steht er nach einem Aufruf?","typ":"mc","code":"x = (int) Math.round(alpha * x + (1 - alpha) * xSetValue);","opts":[{"c":"200","ok":1},{"c":"500","why":"Gewichte vertauscht: 80 % zählen für die alte Position, nur 20 % für die Maus."},{"c":"600","why":"Direkt an der Maus wäre er nur mit alpha = 0."},{"c":"350","why":"Das wäre alpha = 0.5."}],"exp":"0.8 * 100 + 0.2 * 600 = 80 + 120 = 200. Nur mit `(int)` ohne `Math.round` kommt 199 heraus, weil `1 - 0.8` in Java 0.19999999999999996 ist.","merk":"Grosses alpha = träge. `alpha` gehört zur alten Position.","rz":"R16"},{"id":"ti5","topic":"timer","titel":"Cast an der falschen Stelle","q":"x ist 600, xfinal ist 300. Welchen Wert hat `vx`?","typ":"mc","code":"vx = (int) 0.1 * (xfinal - x);","opts":[{"c":"0","ok":1},{"c":"-30","why":"Dafür muss die ganze Rechnung in die Klammer: `(int) (0.1 * (xfinal - x))`."},{"c":"30","why":"300 - 600 ist negativ. Und `(int)` wirkt hier nur auf 0.1."},{"t":"Compilerfehler","why":"Kompiliert ohne jede Warnung. Das macht den Fehler schwer zu finden."}],"exp":"`(int) 0.1` ist 0, und 0 mal irgendetwas bleibt 0: Das Objekt steht still. Richtig ist `(int) (0.1 * (xfinal - x))` oder `(xfinal - x) / 10`.","merk":"Immer die ganze Rechnung casten: `(int) ( ... )`.","rz":"R80"},{"id":"ti6","topic":"timer","titel":"Alle 2 Sekunden","q":"Der Timer läuft mit Periode 80 ms. Alle 2 Sekunden soll etwas passieren. Welche Bedingung passt?","typ":"mc","opts":[{"c":"if (timerCounter % 25 == 0)","ok":1},{"c":"if (timerCounter % 2 == 0)","why":"Jeder zweite Tick, also alle 160 ms."},{"c":"if (timerCounter % 2000 == 0)","why":"`timerCounter` zählt Ticks, nicht Millisekunden. Das wäre alle 160 Sekunden."},{"c":"if (timerCounter == 25)","why":"Passiert nach 2 Sekunden genau einmal und dann nie mehr."}],"exp":"2000 ms / 80 ms = 25 Ticks. `%` liefert den Rest der Division, und der ist bei 25, 50, 75 und so weiter null.","merk":"Ticks = Zeit / Periode. Dann `timerCounter % Ticks == 0`.","rz":"R31"},{"id":"ti7","topic":"timer","titel":"timerAction() nach PseudoCode","q":"Schreib `timerAction()`.","typ":"write","pseudo":"timerAction()\n - Falls nicht pause\n   - timerCounter inkrementieren\n   - schlitten mit filtPos(xSetValue, ySetValue, 0.7) nachführen\n   - falls levelChanged wahr ist\n     - setVelocity() von grinch aufrufen und Flag zurücksetzen\n   - grinch updaten\n   - alle 20 Timertics neuesGeschenk() aufrufen\n   - Neuzeichnen auslösen","sol":"public void timerAction() {\n    if (!pause) {\n        timerCounter++;\n        schlitten.filtPos(xSetValue, ySetValue, 0.7);\n        if (levelChanged) {\n            grinch.setVelocity();\n            levelChanged = false;\n        }\n        grinch.update();\n        if (timerCounter % 20 == 0) {\n            neuesGeschenk();\n        }\n        repaint();\n    }\n}","crit":[{"t":"Alles steht in `if (!pause) { ... }`","re":"if\\(+(!pause|pause==false|false==pause|pause!=true|true!=pause)\\)+\\{|if\\(+(true==)?pause(==true)?\\)+\\{?return;"},{"t":"Flag zurückgesetzt: `levelChanged = false;`","re":"levelChanged=false;"},{"t":"`grinch.update();` läuft bei jedem Tick, nicht nur beim Levelwechsel","re":"(levelChanged=false;|grinch\\.setVelocity\\(\\);)\\}grinch\\.update\\(\\);|grinch\\.update\\(\\);.*if\\(+(true==)?levelChanged|\\)grinch\\.setVelocity\\(\\);levelChanged=false;grinch\\.update\\(\\);"},{"t":"`timerCounter % 20 == 0`","re":"timerCounter%20\\)?==0|0==\\(?timerCounter%20"},{"t":"`repaint();` am Schluss","re":"(update|neuesGeschenk)\\(\\);\\}*repaint\\(\\);"}],"exp":"Vergisst du das Zurücksetzen, bekommt der Grinch bei jedem Tick eine neue Zufallsrichtung und zappelt an Ort.","merk":"Flag auswerten, dann sofort zurücksetzen.","rz":"R11 R15 R31"},{"id":"ti8","topic":"timer","titel":"Flugbahn mit Schwerkraft","q":"In deiner HerosAndDevils-Lösung fehlte die letzte Aufgabe, die Parabel. Schreib `update()` neu.","typ":"write","pseudo":"update()\n - Falls isStrike unwahr\n   - x um vx erhöhen\n   - y liegt auf der Parabel  y = a*x² + b*x + c\n     a, b und c liefern calcACoeff(), calcBCoeff() und calcCCoeff()\n     (Rückgabetyp double, x und y sind int)\n - sonst\n   - strikeCounter inkrementieren","sol":"public void update() {\n    if (!isStrike) {\n        double a = calcACoeff();\n        double b = calcBCoeff();\n        double c = calcCCoeff();\n        x += vx;\n        y = (int) (a * x * x + b * x + c);\n    } else {\n        strikeCounter++;\n    }\n}","crit":[{"t":"Zuerst `x += vx;`, dann y mit dem neuen x","re":"x(\\+=vx|=x\\+vx);.*y="},{"t":"x im Quadrat: `x * x` oder `Math.pow(x, 2)`","re":"\\*x\\*x|x\\*x\\*|Math\\.pow\\(x,2(\\.0)?\\)"},{"t":"Cast um die ganze Formel: `(int) ( ... )`","re":"y=\\(int\\)(\\(|Math\\.round\\()"},{"t":"kein `y += vy;` mehr neben der Formel","re":"(?<!else\\{)(?<!else)(y\\+=vy|y=y\\+vy)","no":1},{"t":"`strikeCounter++;` im else-Zweig","re":"(else|if\\(+(true==)?isStrike(==true)?\\)+)\\{?(strikeCounter(\\+\\+|\\+=1|=strikeCounter\\+1)|\\+\\+strikeCounter)"}],"exp":"y ergibt sich jetzt ganz aus x, dafür brauchst du vy nicht mehr. Ohne die Klammer um die ganze Formel meldet Eclipse: cannot convert from double to int. In deiner Lösung steht zusätzlich `if(vx != 0)`: Bei einem Klick fast senkrecht über der Kanone ist vx 0, und die Torte bliebe sonst stehen.","merk":"Kurve: x laufen lassen, y aus der Formel berechnen.","own":"HerosAndDevils, ThrowingObject","rz":"R19 R80"},{"id":"co1","topic":"treffer","titel":"Wem gehört isTasty?","q":"Der Smiley frisst ein Poison und bekommt +1 statt -5. In welcher Zeile steckt der Fehler?","typ":"line","bug":4,"code":"public boolean mampf(Avatar avatar) {\n    double d = Math.sqrt(Math.pow(avatar.x - x, 2) + Math.pow(avatar.y - y, 2));\n    if (d <= (size + avatar.size) / 2.0) {\n        if (avatar.isTasty && avatar.species.equals(SMILEY)) {\n            points++;\n        } else if (avatar.species.equals(SMILEY)) {\n            points -= 5;\n        }\n        return true;\n    }\n    return false;\n}","fix":"if (isTasty && avatar.species.equals(SMILEY)) {","exp":"Bei `sweets[i].mampf(smiley)` ist `this` das Sweet und `avatar` der Fresser. Ob es schmeckt, steht beim Sweet. `avatar.isTasty` ist beim Smiley immer true, darum gibt es nie Minuspunkte. Genau so stand es in deiner Monster-Lösung.","merk":"Ohne Präfix = das Objekt links vom Punkt. `avatar.` = der Parameter.","own":"Monster, Sprite.mampf()","rz":"R20"},{"id":"co2","topic":"treffer","titel":"Rechtecke berühren sich","q":"x/y ist bei beiden Objekten die Mitte. Welche Bedingung erkennt eine Berührung der zwei Rechtecke?","typ":"mc","opts":[{"c":"Math.abs(x - o.x) < (breite + o.breite) / 2\n    && Math.abs(y - o.y) < (hoehe + o.hoehe) / 2","ok":1},{"c":"Math.abs(x - o.x) < (breite + o.breite) / 2\n    || Math.abs(y - o.y) < (hoehe + o.hoehe) / 2","why":"Mit `||` reicht es schon, wenn ein Objekt weit entfernt auf gleicher Höhe liegt."},{"c":"Math.abs(x - o.x) < breite / 2\n    && Math.abs(y - o.y) < hoehe / 2","why":"Die Grösse des anderen Objekts fehlt. Treffer erst, wenn dessen Mitte im eigenen Bild liegt."},{"c":"x - o.x < (breite + o.breite) / 2\n    && y - o.y < (hoehe + o.hoehe) / 2","why":"Ohne `Math.abs` ist jede negative Differenz ein Treffer, also alles, was rechts unterhalb liegt."}],"exp":"In beiden Richtungen muss der Abstand der Mitten kleiner sein als die halben Grössen zusammen. So funktionieren `strike()` und `kollisionTesten()`.","merk":"Abstand in x UND y kleiner als die halbe Summe.","rz":"R13 R20"},{"id":"co3","topic":"treffer","titel":"Kreise berühren sich","q":"Zwei runde Figuren: `size` 70 mit Mitte (100, 100) und `size` 90 mit Mitte (160, 145). Berühren sie sich?","typ":"mc","opts":[{"t":"Ja: Abstand 75, Grenze 80","ok":1},{"t":"Nein: Abstand 105, Grenze 80","why":"60 + 45 ist der Weg um die Ecke. Der Abstand ist die Wurzel aus 60² + 45², also 75."},{"t":"Ja: Abstand 75, Grenze 160","why":"`size` ist der Durchmesser. Die Grenze ist die halbe Summe, (70 + 90) / 2."},{"t":"Nein: Abstand 75, Grenze 70","why":"Beide Grössen zählen, nicht nur die eigene."}],"exp":"`Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2)) < (size1 + size2) / 2.0`","merk":"Rund: Pythagoras und halbe Summe der Durchmesser.","rz":"R20"},{"id":"co4","topic":"treffer","titel":"Treffer-Methode schreiben","q":"Schreib die Methode `gefangen()` der Klasse `Schlitten`. x/y ist die Mitte, beide Klassen haben `breite` und `hoehe`.","typ":"write","pseudo":"public boolean gefangen(Geschenk obj)\n - Falls sich Schlitten und obj berühren\n   - Falls obj sichtbar ist (Attribut istSichtbar)\n     - obj unsichtbar machen\n     - statisches Attribut punkte um eins erhöhen\n     - Methode mit true verlassen\n - Methode mit false verlassen","sol":"public boolean gefangen(Geschenk obj) {\n    if (Math.abs(x - obj.x) < (breite + obj.breite) / 2\n            && Math.abs(y - obj.y) < (hoehe + obj.hoehe) / 2) {\n        if (obj.istSichtbar) {\n            obj.istSichtbar = false;\n            punkte++;\n            return true;\n        }\n    }\n    return false;\n}","crit":[{"t":"Abstand mit `Math.abs` in x und in y","re":"(?=.*Math\\.abs\\(((this\\.)?x-obj\\.x|obj\\.x-(this\\.)?x)\\))(?=.*Math\\.abs\\(((this\\.)?y-obj\\.y|obj\\.y-(this\\.)?y)\\))"},{"t":"Grenze ist die halbe Summe beider Breiten und beider Höhen","re":"(?=.*(\\((breite\\+obj\\.breite|obj\\.breite\\+breite)\\)/2|breite/2(\\.0)?\\+obj\\.breite/2|obj\\.breite/2(\\.0)?\\+breite/2))(?=.*(\\((hoehe\\+obj\\.hoehe|obj\\.hoehe\\+hoehe)\\)/2|hoehe/2(\\.0)?\\+obj\\.hoehe/2|obj\\.hoehe/2(\\.0)?\\+hoehe/2))"},{"t":"`if (obj.istSichtbar)` vor dem Punkt","re":"(if\\(+|&&\\(?)(true==)?obj\\.istSichtbar.*punkte|if\\(+(!obj\\.istSichtbar|false==obj\\.istSichtbar|obj\\.istSichtbar==false)\\)+\\{?returnfalse"},{"t":"`obj.istSichtbar = false;`","re":"obj\\.istSichtbar=false;"},{"t":"`return false;` ganz am Schluss","re":"return\\(?false\\)?;\\}*$"}],"exp":"Ohne `istSichtbar = false` zählt dasselbe Geschenk bei jedem Tick erneut, solange sich die beiden berühren.","merk":"Berühren, sichtbar, Punkte, `return true`. Sonst `return false`.","rz":"R20 R13"},{"id":"co5","topic":"treffer","titel":"Klick trifft das Bild","q":"`GROESSE` ist 80, gezeichnet wird mit `g.drawImage(imBird, x, y, null);`. Welcher Test trifft genau das Bild?","typ":"mc","opts":[{"c":"e.getX() >= x && e.getX() <= x + GROESSE\n    && e.getY() >= y && e.getY() <= y + GROESSE","ok":1},{"c":"Math.abs(x - e.getX()) < GROESSE\n    && Math.abs(y - e.getY()) < GROESSE","why":"Die Zone ist 160 x 160 px gross. Auch ein Klick links oben neben dem Vogel zählt."},{"c":"Math.abs(x - e.getX()) < GROESSE / 2\n    && Math.abs(y - e.getY()) < GROESSE / 2","why":"Passt nur, wenn x/y die Bildmitte ist. Hier ist x/y die Ecke oben links."},{"c":"e.getX() == x && e.getY() == y","why":"Trifft nur einen einzigen Pixel."}],"exp":"In deinem Shooter steht die Variante mit `< GROESSE`. Verlangt war dort die Bildmitte als Referenz: mit `x - GROESSE / 2` zeichnen und mit `GROESSE / 2` prüfen.","merk":"Zeichnen und Treffer brauchen denselben Referenzpunkt.","own":"Shooter, mousePressed()","rz":"R21"},{"id":"co6","topic":"treffer","titel":"Array prüfen und ersetzen","q":"Schreib `pruefeGeschenke()` im `SpielPanel`.","typ":"write","pseudo":"private void pruefeGeschenke()\n - über alle geschenke iterieren\n   - Falls das Geschenk vom schlitten gefangen wurde (gefangen())\n     - mit erzeugeGeschenk() ein neues an dieselbe Stelle im Array setzen\n     - statisches Attribut punkte der Klasse Schlitten ins jlPunkte schreiben\n - Falls -3 Punkte unterschritten sind\n   - Spiel mit dem Attribut pause stoppen\n   - Nachricht auf der Konsole ausgeben","sol":"private void pruefeGeschenke() {\n    for (int i = 0; i < geschenke.length; i++) {\n        if (schlitten.gefangen(geschenke[i])) {\n            geschenke[i] = erzeugeGeschenk();\n            jlPunkte.setText(\"Punkte: \" + Schlitten.punkte);\n        }\n    }\n    if (Schlitten.punkte < -3) {\n        pause = true;\n        System.out.println(\"Leider verloren!\");\n    }\n}","crit":[{"t":"Schleife mit `i < geschenke.length`","re":"=0;\\w+<geschenke\\.length;"},{"t":"`schlitten.gefangen(geschenke[i])` als Bedingung","re":"if\\(+(true==)?schlitten\\.gefangen\\(geschenke\\[\\w+\\]\\)"},{"t":"`geschenke[i] = erzeugeGeschenk();`","re":"geschenke\\[\\w+\\]=erzeugeGeschenk\\(\\);"},{"t":"`jlPunkte.setText(...)` mit einem String","re":"jlPunkte\\.setText\\((\\\"[^\\\"]*\\\"\\+|Integer\\.toString\\(|String\\.valueOf\\()\\(?Schlitten\\.punkte"},{"t":"`Schlitten.punkte < -3` und `pause = true;`","re":"if\\(+(Schlitten\\.punkte<-3|-3>Schlitten\\.punkte)\\)+.*pause=true;"}],"exp":"Die Prüfung auf -3 steht nach der Schleife. Eine for-each-Schleife geht hier nicht, weil du `geschenke[i]` ersetzen musst.","merk":"Ersetzen im Array: `array[i] = neuesObjekt;`","rz":"R23 R43"},{"id":"re1","topic":"rechnen","titel":"Zufallszahl im Bereich","q":"Gesucht ist eine ganze Zufallszahl von 20 bis 80, beide eingeschlossen.","typ":"mc","opts":[{"c":"20 + (int) (Math.random() * 61)","ok":1},{"c":"20 + (int) (Math.random() * 80)","why":"Ergibt 20 bis 99. Der Faktor ist die Anzahl Werte, also 80 - 20 + 1 = 61."},{"c":"20 + (int) Math.random() * 61","why":"`(int)` wirkt nur auf `Math.random()` und macht daraus 0. Ergibt immer 20."},{"c":"(int) (Math.random() * 61)","why":"Ergibt 0 bis 60, der Startwert 20 fehlt."}],"exp":"Allgemein: `von + (int) (Math.random() * (bis - von + 1))`.","merk":"Start plus `(int) (Math.random() * Anzahl)`.","rz":"R30"},{"id":"re2","topic":"rechnen","titel":"Zufälliges Bild","q":"Es gibt geschenk0.png, geschenk1.png, geschenk2.png und geschenk3.png. Wie entsteht ein zufälliger Dateiname?","typ":"mc","opts":[{"c":"\"geschenk\" + (int) (Math.random() * 4) + \".png\"","ok":1},{"c":"\"geschenk\" + (int) (Math.random() * 3) + \".png\"","why":"Ergibt nur 0, 1 oder 2. Das vierte Bild kommt nie."},{"c":"\"geschenk\" + Math.random() * 4 + \".png\"","why":"Ergibt Namen wie geschenk2.71.png. Die Datei gibt es nicht, das Laden endet mit einer NullPointerException."},{"c":"\"geschenk + (int) (Math.random() * 4) + .png\"","why":"Alles in Anführungszeichen ist reiner Text. Java rechnet hier nichts."}],"exp":"`(int) (Math.random() * 4)` liefert 0, 1, 2 oder 3, weil `Math.random()` nie ganz 1 wird.","merk":"n Bilder ab 0: mal n, dann casten.","rz":"R30 R44"},{"id":"re3","topic":"rechnen","titel":"Tauschen ohne Hilfsvariable","q":"Was steht danach im Array `xpos`?","typ":"mc","code":"int[] xpos = { 80, 100, 250 };\nint i = 2;\nint index = 0;\nxpos[i] = xpos[index];\nxpos[index] = xpos[i];","opts":[{"c":"{ 80, 100, 80 }","ok":1},{"c":"{ 250, 100, 80 }","why":"So wäre es richtig getauscht. Dafür braucht es eine Hilfsvariable."},{"c":"{ 250, 100, 250 }","why":"Die erste Zuweisung überschreibt die 250, nicht die 80."},{"c":"{ 80, 100, 250 }","why":"`xpos[2]` wurde überschrieben."}],"fix":"int temp = xpos[i];\nxpos[i] = xpos[index];\nxpos[index] = temp;","exp":"Die 250 ist nach der ersten Zuweisung weg. Beim Mischen von `xpos` und `ypos` gehört derselbe Tausch in beide Arrays.","merk":"Tauschen braucht `temp`.","rz":"R83"},{"id":"re4","topic":"rechnen","titel":"Array ohne Objekte","q":"Nach dieser Zeile wurde kein Element gefüllt. Was passiert beim Aufruf `sweets[0].show(g);`?","typ":"mc","code":"public Sprite[] sweets = new Sprite[10];","opts":[{"t":"NullPointerException","ok":1},{"t":"ArrayIndexOutOfBoundsException","why":"Index 0 gibt es. Diese Exception käme bei `sweets[10]`."},{"t":"Nichts, leere Sprites werden nicht gezeichnet.","why":"Es gibt noch gar keine Sprites, nur zehn leere Plätze mit null."},{"t":"Compilerfehler","why":"Der Compiler merkt das nicht, erst die Ausführung."}],"exp":"`new Sprite[10]` erzeugt nur die Plätze. Die Objekte kommen im Konstruktor dazu: `for (int i = 0; i < sweets.length; i++) { sweets[i] = generateSprite(); }`.","merk":"Objekt-Array: anlegen und mit `new` füllen.","rz":"R23 R83"},{"id":"re5","topic":"rechnen","titel":"Ganzzahldivision","q":"Welchen Wert hat `quote`?","typ":"mc","code":"int getroffen = 3;\nint wuerfe = 4;\ndouble quote = getroffen / wuerfe * 100;","opts":[{"c":"0.0","ok":1},{"c":"75.0","why":"Das gäbe `100.0 * getroffen / wuerfe`."},{"c":"0.75","why":"`int / int` schneidet die Nachkommastellen ab, bevor sie in `quote` landen."},{"t":"Compilerfehler","why":"int passt automatisch in double. Der Fehler bleibt still."}],"exp":"Java rechnet von links: 3 / 4 ist mit ganzen Zahlen 0, und 0 * 100 bleibt 0. Erst das Ergebnis wird zu double.","merk":"Bei Brüchen eine Zahl mit `.0` schreiben.","rz":"R80"},{"id":"re6","topic":"rechnen","titel":"Text plus Zahl","q":"`punkte` ist 5. Was steht im Label?","typ":"mc","code":"jlPunkte.setText(\"Punkte: \" + punkte + 1);","opts":[{"c":"Punkte: 51","ok":1},{"c":"Punkte: 6","why":"Dafür braucht es Klammern: `\"Punkte: \" + (punkte + 1)`."},{"c":"Punkte: 5","why":"Die 1 wird angehängt."},{"t":"Compilerfehler","why":"Text plus Zahl ist erlaubt und ergibt einen String."}],"exp":"Java rechnet von links. Sobald links ein String steht, hängt `+` nur noch an, statt zu addieren.","merk":"Rechnen im Text: Klammern setzen.","rz":"R71 R43"},{"id":"re7","topic":"rechnen","titel":"Dateiname erkennen","q":"`MONSTER` ist \"monster\", der Konstruktor bekommt `image = \"monster.png\"`. Welche Bedingung erkennt das Monster?","typ":"mc","opts":[{"c":"image.startsWith(MONSTER)","ok":1},{"c":"image.equals(MONSTER)","why":"\"monster.png\" ist nicht gleich \"monster\"."},{"c":"image == MONSTER","why":"`==` vergleicht bei Strings nicht den Inhalt. Und \"monster.png\" ist ohnehin ein anderer Text."},{"c":"MONSTER.startsWith(image)","why":"Umgekehrt: Der kurze Text kann nicht mit dem langen beginnen."}],"exp":"Möglich ist auch `image.equals(\"monster.png\")` oder `image.contains(MONSTER)`. Strings vergleichst du nie mit `==`.","merk":"Strings: `equals` oder `startsWith`, nie `==`.","rz":"R70 R44"},{"id":"re8","topic":"rechnen","titel":"Objekt an zufälliger Stelle","q":"Schreib `erzeugeGeschenk()`.","typ":"write","pseudo":"private Geschenk erzeugeGeschenk()\n - lokale int Variable xpos mit Zufallszahl zwischen 30 und 670\n - lokale int Variable ypos mit Zufallszahl zwischen 30 und 200\n - gibt ein Geschenk an dieser Stelle mit zufälligem Bild zurück\n   (geschenk0.png bis geschenk3.png)","sol":"private Geschenk erzeugeGeschenk() {\n    int xpos = 30 + (int) (Math.random() * 641);\n    int ypos = 30 + (int) (Math.random() * 171);\n    String bild = \"geschenk\" + (int) (Math.random() * 4) + \".png\";\n    return new Geschenk(xpos, ypos, bild);\n}","crit":[{"t":"Cast um die ganze Multiplikation: `(int) (Math.random() * ...)`","re":"(?=.*xpos=[^;]*\\(int\\)\\(+(30\\+)?(Math\\.random\\(\\)\\*|\\(?[\\d+\\-]+\\)?\\*Math\\.random\\(\\)))(?=.*ypos=[^;]*\\(int\\)\\(+(30\\+)?(Math\\.random\\(\\)\\*|\\(?[\\d+\\-]+\\)?\\*Math\\.random\\(\\)))"},{"t":"Bereich x: Start 30, 641 Werte","re":"(?=.*xpos=[^;]*30)(?=.*xpos=[^;]*(641|670-30\\+1))"},{"t":"Bereich y: Start 30, 171 Werte","re":"(?=.*ypos=[^;]*30)(?=.*ypos=[^;]*(171|200-30\\+1))"},{"t":"Bildname mit `(int) (Math.random() * 4)`","re":"(?=.*\\\"geschenk\\\"\\+)(?=.*\\(int\\)\\(+(Math\\.random\\(\\)\\*4(\\.0)?|4(\\.0)?\\*Math\\.random\\(\\))\\))"},{"t":"`return new Geschenk(xpos, ypos, ...);`","re":"returnnewGeschenk\\(xpos,ypos,"}],"exp":"Mit 640 statt 641 fehlt nur die 670 ganz rechts. Das fällt im Spiel nicht auf, 641 ist aber genau.","merk":"Anzahl Werte = bis - von + 1.","rz":"R30 R23"},{"id":"fe1","topic":"fehler","titel":"Attribut bleibt null","q":"Das Fenster erscheint, aber nichts bewegt sich. Auf der Konsole steht diese Meldung. Welche Zeile ist schuld?","typ":"line","bug":6,"konsole":"Exception in thread \"Thread-0\" java.lang.NullPointerException:\n  Cannot invoke \"Schlitten.update()\" because \"this.schlitten\" is null\n    at SpielPanel.timerAction(SpielPanel.java:12)","code":"public class SpielPanel extends JPanel implements SimpleTimerListener {\n    private Schlitten schlitten;\n    private SimpleTimer timer;\n\n    public SpielPanel() {\n        Schlitten schlitten = new Schlitten(100, 400, \"schlitten.png\");\n        timer = new SimpleTimer(80, this);\n        timer.start();\n    }\n\n    public void timerAction() {\n        schlitten.update();\n        repaint();\n    }\n}","fix":"schlitten = new Schlitten(100, 400, \"schlitten.png\");","exp":"`Schlitten` vor dem Namen legt eine neue lokale Variable an. Das Attribut bleibt null. Die Exception beendet den Timer, darum steht danach alles still.","merk":"Im Konstruktor keinen Typ vor das Attribut schreiben.","rz":"R90 R60"},{"id":"fe2","topic":"fehler","titel":"Cannot reduce the visibility","q":"Eclipse meldet bei `void timerAction()`: Cannot reduce the visibility of the inherited method from SimpleTimerListener. Was tun?","typ":"mc","opts":[{"t":"`public` davor schreiben: `public void timerAction()`","ok":1},{"t":"`private` davor schreiben","why":"Damit wird die Methode noch weniger sichtbar. Der Fehler bleibt."},{"t":"`implements SimpleTimerListener` löschen","why":"Dann verschwindet die Meldung, aber `new SimpleTimer(80, this)` kompiliert nicht mehr."},{"t":"Einen Parameter ergänzen: `void timerAction(ActionEvent e)`","why":"Dann fehlt die Methode aus der Schnittstelle ganz."}],"exp":"Methoden aus einer Schnittstelle sind immer public. Das gilt auch für `actionPerformed`, `itemStateChanged` und `mouseMoved`.","merk":"Schnittstellen-Methoden immer `public`.","rz":"R90"},{"id":"fe3","topic":"fehler","titel":"Must implement the inherited method","q":"Eclipse meldet: The type SpielPanel must implement the inherited abstract method MouseMotionListener.mouseDragged(MouseEvent). Was tun?","typ":"mc","opts":[{"t":"`public void mouseDragged(MouseEvent e) { }` ergänzen, auch wenn sie leer bleibt","ok":1},{"t":"`addMouseMotionListener(this);` in den Konstruktor schreiben","why":"Das registriert den Listener. Die fehlende Methode ersetzt es nicht."},{"t":"`mouseMoved` in `mouseDragged` umbenennen","why":"Dann fehlt dafür `mouseMoved`."},{"t":"Die Klasse als `abstract` markieren","why":"Dann geht `new SpielPanel()` nicht mehr."}],"exp":"Am schnellsten: Maus auf den rot unterstrichenen Klassennamen, dann Quickfix \"Add unimplemented methods\".","merk":"`implements` heisst: alle Methoden hinschreiben, auch leere.","rz":"R90 R50"},{"id":"fe4","topic":"fehler","titel":"Stacktrace lesen","q":"Das Spiel stürzt mit dieser Meldung ab. Wo liegt die Ursache am ehesten?","typ":"mc","konsole":"java.lang.NullPointerException:\n  Cannot invoke \"String.equals(Object)\" because \"avatar.species\" is null\n    at Sprite.mampf(Sprite.java:63)\n    at PlayPanel.checkMampfStatus(PlayPanel.java:121)","opts":[{"t":"Im Konstruktor von `Avatar` fehlt `super(x, y, image);`.","ok":1},{"t":"In Zeile 63 muss `==` statt `equals` stehen.","why":"Dann stürzt es nicht mehr ab, aber `species` bleibt null und es gibt nie Punkte."},{"t":"`sweets[i]` ist null.","why":"Dann würde hinter because `sweets[i]` stehen."},{"t":"`checkMampfStatus()` wird zu früh aufgerufen.","why":"Auch später bleibt `species` null, weil es nirgends gesetzt wird."}],"exp":"Hinter because steht, was null ist. Die oberste Zeile zeigt, wo es knallt, die Ursache liegt oft früher: `species` wird nur im Konstruktor `Sprite(x, y, image)` gesetzt.","merk":"Hinter because steht, was null ist. Dann fragen: Wo wird es gesetzt?","rz":"R90 R60"},{"id":"fe5","topic":"fehler","titel":"Reihenfolge der Attribute","q":"Eclipse meldet in der ersten Zeile: Cannot reference a field before it is defined. Was tun?","typ":"mc","code":"private PlayPanel playPanel = new PlayPanel(jlPoints);\nprivate JLabel jlPoints = new JLabel(\"Points :\");","opts":[{"t":"Die zwei Zeilen tauschen","ok":1},{"t":"`this.jlPoints` schreiben","why":"Kompiliert, übergibt aber null. Beim ersten `setText` folgt die NullPointerException."},{"t":"Im `PlayPanel` ein eigenes `new JLabel()` erzeugen","why":"Dann ändert das PlayPanel ein anderes Label als das sichtbare."},{"t":"Den Parameter weglassen: `new PlayPanel()`","why":"Diesen Konstruktor gibt es nicht, und das PlayPanel braucht das Label."}],"exp":"Attribute entstehen von oben nach unten. Was du übergibst, muss weiter oben stehen.","merk":"Zuerst das Label, dann das Panel, das es braucht.","rz":"R43 R90"}];
+const TOPICS = [["uml","Diagramm und PseudoCode"],["gui","GUI und Listener"],["klasse","Konstruktor und Vererbung"],["zeichnen","Zeichnen"],["timer","Timer und Bewegung"],["treffer","Kollision und Punkte"],["rechnen","Zufall, Arrays, Rechnen"],["fehler","Fehlermeldungen"]];
+const KEY = 'oop1-quiz-v1';
+const byId = Object.fromEntries(Q.map(q => [q.id, q]));
+const topicName = Object.fromEntries(TOPICS);
+const $ = s => document.querySelector(s);
+const app = $('#app'), sel = $('#round'), prev = $('#prev'), next = $('#next');
+
+/* ---------- Text und Code ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tx = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const KW = 'abstract|boolean|break|case|catch|class|do|double|else|extends|false|final|for|if|implements|import|int|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|void|while';
+const hl = s => {
+  const re = new RegExp('(//[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*")|\\b(?:' + KW + ')\\b', 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(s))) {
+    out += esc(s.slice(last, m.index)) + '<span class="' + (m[1] ? 'com' : m[2] ? 'str' : 'kw') + '">' + esc(m[0]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+};
+const code = s => `<pre class="code"><code>${hl(s)}</code></pre>`;
+const fig = (cap, inner) => `<figure><figcaption>${cap}</figcaption>${inner}</figure>`;
+
+/* ---------- Zustand ---------- */
+const seed = () => Math.floor(Math.random() * 1e9);
+const fresh = () => ({round: 'own', pos: {}, ans: {}, draft: {}, miss: {}, wrong: [], seed: seed(), end: false});
+let S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+const listOf = r =>
+  r === 'own' ? Q.filter(q => q.own).map(q => q.id) :
+  r === 'all' ? Q.map(q => q.id) :
+  r === 'wrong' ? S.wrong.filter(i => byId[i]) :
+  Q.filter(q => q.topic === r).map(q => q.id);
+const list = () => listOf(S.round);
+const missed = () => Q.filter(q => S.miss[q.id]).map(q => q.id);
+const pos = () => Math.min(Math.max(S.pos[S.round] || 0, 0), Math.max(list().length - 1, 0));
+const cur = () => byId[list()[pos()]];
+const res = id => S.ans[id] ? S.ans[id].r : '';
+const setAns = (id, a) => {
+  S.ans[id] = a;
+  if (a.r === 'ok') delete S.miss[id]; else S.miss[id] = 1;
+};
+
+/* gleiche Reihenfolge der Antworten, bis die Runde neu startet */
+const order = q => {
+  let s = S.seed;
+  for (const c of q.id) s = Math.imul(s ^ c.charCodeAt(0), 16777619);
+  const rnd = () => {
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const a = q.opts.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+/* ---------- Schreibaufgaben prüfen ---------- */
+const norm = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/\bthis\s*\.\s*/g, '').replace(/\s+/g, '');
+const check = (q, s) => {
+  const n = norm(s);
+  return q.crit.map(c => {
+    if (!n || (c.no && n.length < 25)) return false;
+    return new RegExp(c.re).test(n) !== !!c.no;
+  });
+};
+const grade = c => c.every(Boolean) ? 'ok' : c.some(Boolean) ? 'part' : 'no';
+
+/* ---------- Bausteine ---------- */
+const uml = u => {
+  const li = s => s[0] === '_' ? `<li><u>${esc(s.slice(1))}</u></li>` : `<li>${esc(s)}</li>`;
+  return `<div class="uml"><p>${esc(u.name)}</p><ul>${u.attrs.map(li).join('')}</ul><ul>${u.ops.map(li).join('')}</ul></div>`;
+};
+const table = t => `<div class="scroll"><table><thead><tr>${t[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const SVG = {
+  klasse: `<svg viewBox="0 0 410 186" style="max-width:440px" role="img" aria-label="Klassendiagramm: Von SpielPanel führt eine Linie mit leerem Dreieck zu JPanel. Zwei Kreise an SpielPanel heissen SimpleTimerListener und MouseMotionListener.">
+    <g fill="var(--uml)" stroke="var(--ink)" stroke-width="1.5">
+      <rect x="22" y="4" width="136" height="42"/><rect x="2" y="112" width="176" height="70"/>
+      <path d="M90 112V66" fill="none"/><path d="M90 47l11 19H79z" fill="var(--bg)"/>
+      <path d="M178 130h40M178 164h40" fill="none"/><circle cx="227" cy="130" r="8" fill="var(--bg)"/><circle cx="227" cy="164" r="8" fill="var(--bg)"/>
+    </g>
+    <g text-anchor="middle" font-weight="700"><text x="90" y="31">JPanel</text><text x="90" y="153">SpielPanel</text></g>
+    <text x="244" y="135">SimpleTimerListener</text><text x="244" y="169">MouseMotionListener</text></svg>`,
+  mitte: `<svg viewBox="0 0 330 196" style="max-width:350px" role="img" aria-label="Ein Bildrahmen mit Breite breite und Höhe hoehe. Der Punkt (x, y) liegt genau in der Mitte.">
+    <g fill="none" stroke="var(--ink)" stroke-width="1.5">
+      <rect x="8" y="8" width="216" height="132" fill="var(--uml)"/>
+      <path d="M8 160h216M8 153v14M224 153v14M244 8v132M237 8h14M237 140h14"/>
+    </g>
+    <circle cx="116" cy="74" r="5" fill="var(--ink)"/>
+    <text x="128" y="79">(x, y)</text><text x="116" y="186" text-anchor="middle">breite</text><text x="258" y="79">hoehe</text></svg>`
+};
+const context = q =>
+  (q.svg ? SVG[q.svg] : '') +
+  (q.uml ? uml(q.uml) : '') +
+  (q.table ? table(q.table) : '') +
+  (q.pseudo ? fig('PseudoCode', `<pre class="pseudo">${esc(q.pseudo)}</pre>`) : '') +
+  (q.code && q.typ !== 'line' ? code(q.code) : '') +
+  (q.konsole ? fig('Konsole', `<pre class="konsole">${esc(q.konsole)}</pre>`) : '');
+const recipes = q => 'Spickzettel: ' + q.rz.split(' ').map(r => `[${r}]`).join(', ');
+const source = q => `<p class="src">${q.own ? `Aus deinen Lösungen: ${esc(q.own)}<br>` : ''}${recipes(q)}</p>`;
+const feedback = q => `
+  ${q.typ === 'write' ? fig('Musterlösung', code(q.sol)) : ''}
+  <p>${tx(q.exp)}</p>
+  ${q.fix ? fig('So stimmt es', code(q.fix)) : ''}
+  <p class="merk">${tx(q.merk)}</p>
+  ${source(q)}`;
+
+/* ---------- Antwortspalte je Fragetyp ---------- */
+const status = html => `<p class="status" id="status" aria-live="polite">${html}</p>`;
+const viewMc = (q, a) => {
+  const o = order(q), right = o.findIndex(i => q.opts[i].ok) + 1;
+  const head = !a ? `Eine Antwort ist richtig.<span class="hint keys"> Tasten 1 bis ${o.length}</span>`
+    : a.r === 'ok' ? '<b class="ok">Richtig</b>' : `<b class="no">Falsch.</b> Richtig ist Antwort ${right}.`;
+  return status(head) + `<ul class="opts${a ? ' done' : ''}">` + o.map((i, k) => {
+    const x = q.opts[i], mine = a && a.p === i;
+    const cls = !a ? '' : x.ok ? ' ok' : mine ? ' no' : '';
+    const tag = !a ? '' : x.ok ? '<span class="tag ok">Richtig</span>' : mine ? '<span class="tag no">Falsch</span>' : '';
+    return `<li class="opt${cls}"><button type="button" data-pick="${i}"${a ? ' aria-disabled="true"' : ''}><span class="n">${k + 1}</span><span class="txt">${x.c ? `<code class="blk">${hl(x.c)}</code>` : tx(x.t)}</span>${tag}</button>${a && x.why ? `<p class="why">${tx(x.why)}</p>` : ''}</li>`;
+  }).join('') + '</ul>';
+};
+const viewLine = (q, a) => {
+  const head = !a ? 'Wähle die fehlerhafte Zeile.'
+    : a.r === 'ok' ? `<b class="ok">Richtig</b>, es ist Zeile ${q.bug}.` : `<b class="no">Falsch.</b> Der Fehler steckt in Zeile ${q.bug}, nicht in Zeile ${a.p}.`;
+  return status(head) + `<div class="lines${a ? ' done' : ''}"><div>` + q.code.split('\n').map((l, k) => {
+    const n = k + 1, bug = a && n === q.bug, mine = a && a.p === n && !bug;
+    return `<button type="button" class="ln${bug ? ' ok' : mine ? ' no' : ''}" data-line="${n}"${a ? ' aria-disabled="true"' : ''}><span class="n">${n}</span><code>${hl(l) || ' '}</code></button>`;
+  }).join('') + '</div></div>';
+};
+const writeHead = (q, a) => {
+  const n = a.c.filter(Boolean).length, m = a.c.length;
+  return a.r === 'ok' ? `<b class="ok">Richtig</b>, alle ${m} Punkte sind drin.`
+    : a.r === 'part' ? `<b class="part">Teilweise richtig:</b> ${n} von ${m} Punkten` : `<b class="no">Noch nicht:</b> 0 von ${m} Punkten`;
+};
+const viewWrite = (q, a) => {
+  const rows = Math.min(Math.max(q.sol.split('\n').length + 1, 3), 20);
+  const t = a ? a.t : S.draft[q.id] || '';
+  return status(a ? writeHead(q, a) : '<label for="code">Dein Code</label>') +
+    `<textarea id="code" rows="${rows}" aria-label="Dein Code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"${a ? ' readonly' : ''}>${esc(t)}</textarea>` +
+    (a ? `<div class="box" id="box"><h3 tabindex="-1">Das muss drin sein</h3>
+      <p class="hint">Automatisch vorausgefüllt. Passt ein Häkchen nicht zu deinem Code, ändere es.</p>
+      <ul class="checks">${q.crit.map((c, i) => `<li><label><input type="checkbox" data-crit="${i}"${a.c[i] ? ' checked' : ''}><span class="txt">${tx(c.t)}</span></label></li>`).join('')}</ul></div>
+      <div class="row"><button type="button" class="btn" data-act="retry">Nochmals schreiben</button></div>`
+    : `<p class="hint keys">Tab rückt ein, Ctrl+Enter vergleicht, Esc verlässt das Feld.</p>
+      <div class="row"><button type="button" class="btn" data-act="compare">Mit Lösung vergleichen</button></div>`);
+};
+const answer = q => ({mc: viewMc, line: viewLine, write: viewWrite}[q.typ])(q, S.ans[q.id]);
+
+/* ---------- Seite ---------- */
+const SUB = {
+  own: 'Stellen, an denen du in deinen Übungen schon hängen geblieben bist',
+  all: 'Alle Themen, vom Diagramm bis zur Fehlermeldung',
+  wrong: 'Nochmals, was beim letzten Mal nicht gestimmt hat'
+};
+const paintHeader = () => {
+  const n = S.round === 'wrong' ? S.wrong.length : missed().length;
+  const opt = (v, t, dis) => `<option value="${v}"${S.round === v ? ' selected' : ''}${dis ? ' disabled' : ''}>${t}</option>`;
+  sel.innerHTML = opt('own', `Deine Stolpersteine (${listOf('own').length})`) + opt('all', `Alle Fragen (${Q.length})`) +
+    opt('wrong', `Falsch beantwortete (${n})`, !n) +
+    `<optgroup label="Nach Thema">${TOPICS.map(([k, t]) => opt(k, `${esc(t)} (${listOf(k).length})`)).join('')}</optgroup>`;
+  $('#sub').textContent = SUB[S.round] || 'Nur dieses Thema';
+};
+const track = (ids, now, cls = '') => `<span class="track ${cls}" aria-hidden="true">${ids.map((i, k) => `<i class="${res(i)}${k === now ? ' now' : ''}"></i>`).join('')}</span>`;
+const paintNav = () => {
+  const l = list(), p = pos();
+  prev.disabled = !S.end && p === 0;
+  next.hidden = S.end;
+  next.textContent = p === l.length - 1 ? 'Zur Auswertung' : res(l[p]) ? 'Weiter' : 'Überspringen';
+};
+const paintFeedback = () => {
+  const q = cur(), f = $('#fb');
+  f.hidden = !S.ans[q.id];
+  f.innerHTML = S.ans[q.id] ? feedback(q) : '';
+};
+const paintQuestion = () => {
+  const l = list(), p = pos(), q = cur();
+  app.innerHTML = `<div class="prog"><p>Frage ${p + 1} von ${l.length}</p>${track(l, p)}</div>
+    <div class="q"><section class="ask"><p class="topic">${esc(topicName[q.topic])}</p><h2 tabindex="-1">${esc(q.titel)}</h2><p class="lead">${tx(q.q)}</p>${context(q)}</section>
+    <section class="ans" id="ans">${answer(q)}</section><section class="fb" id="fb"></section></div>`;
+  paintFeedback();
+};
+const paintEnd = () => {
+  const l = list(), n = r => l.filter(i => res(i) === r).length;
+  const open = l.filter(i => !res(i)).length, bad = l.filter(i => S.miss[i]);
+  const rest = [n('part') && `${n('part')} teilweise richtig`, n('no') && `${n('no')} falsch`, open && `${open} noch offen`].filter(Boolean).join(', ');
+  const tops = TOPICS.map(([k, t]) => ({t, ids: l.filter(i => byId[i].topic === k)})).filter(x => x.ids.length);
+  const allOpen = Q.filter(q => !res(q.id)).length;
+  app.innerHTML = `<div class="end"><div><h2 tabindex="-1">${n('ok')} von ${l.length} richtig</h2><p>${rest || 'Alles beantwortet, nichts offen.'}</p></div>
+    <div class="row">${bad.length ? `<button type="button" class="btn main" data-act="wrong">Falsche wiederholen (${bad.length})</button>` : ''}
+      ${open ? `<button type="button" class="btn${bad.length ? '' : ' main'}" data-act="open">Offene beantworten (${open})</button>` : ''}
+      ${S.round !== 'all' && allOpen > open ? `<button type="button" class="btn${bad.length || open ? '' : ' main'}" data-act="all">Alle Fragen, noch ${allOpen} offen</button>` : ''}
+      <button type="button" class="btn" data-act="restart">Runde neu starten</button></div>
+    ${tops.length > 1 ? `<div class="scroll"><table class="tops"><thead><tr><th>Thema</th><th>Richtig</th><th>Fragen</th></tr></thead><tbody>${tops.map(x => `<tr><td>${esc(x.t)}</td><td>${x.ids.filter(i => res(i) === 'ok').length} von ${x.ids.length}</td><td>${track(x.ids, -1, 'mini')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${bad.length ? `<div><h3>Vor der Prüfung nochmals anschauen</h3><ul class="miss">${bad.map(i => `<li><span><button type="button" class="link" data-go="${i}">${esc(byId[i].titel)}</button></span><p class="merk">${tx(byId[i].merk)}</p><p class="src">${recipes(byId[i])}</p></li>`).join('')}</ul></div>` : ''}</div>`;
+};
+const paint = focus => {
+  if (!list().length) { S.round = 'own'; S.end = false; }
+  paintHeader();
+  if (S.end) paintEnd(); else paintQuestion();
+  paintNav();
+  save();
+  if (focus) { scrollTo(0, 0); const h = app.querySelector('h2'); if (h) h.focus({preventScroll: true}); }
+};
+const repaintAnswer = () => {
+  $('#ans').innerHTML = answer(cur());
+  paintFeedback();
+  const l = list(), p = pos();
+  app.querySelector('.track').outerHTML = track(l, p);
+  paintHeader(); paintNav(); save();
+};
+
+/* ---------- Aktionen ---------- */
+const firstOpen = () => { const i = list().findIndex(id => !res(id)); return i; };
+const openRound = r => {
+  S.round = r;
+  const i = firstOpen();
+  S.end = i < 0;
+  S.pos[r] = Math.max(i, 0);
+  paint(true);
+};
+const clear = ids => { ids.forEach(i => { delete S.ans[i]; delete S.draft[i]; }); S.seed = seed(); };
+const startWrong = ids => { S.wrong = ids; clear(ids); openRound('wrong'); };
+const keepPlace = (find, act) => {
+  const a = find(), y = a ? a.getBoundingClientRect().top : 0;
+  act();
+  const b = find();
+  if (a && b) scrollBy(0, b.getBoundingClientRect().top - y);
+};
+const pick = i => {
+  const q = cur();
+  if (S.ans[q.id]) return;
+  keepPlace(() => app.querySelector(`[data-pick="${i}"]`), () => { setAns(q.id, {p: i, r: q.opts[i].ok ? 'ok' : 'no'}); repaintAnswer(); });
+  next.focus({preventScroll: true});
+};
+const pickLine = n => {
+  const q = cur();
+  if (S.ans[q.id]) return;
+  setAns(q.id, {p: n, r: n === q.bug ? 'ok' : 'no'});
+  repaintAnswer();
+  next.focus({preventScroll: true});
+};
+const compare = () => {
+  const q = cur(), t = $('#code').value, c = check(q, t);
+  setAns(q.id, {t, c, r: grade(c)});
+  repaintAnswer();
+  $('#box h3').focus({preventScroll: true});
+  $('#box').scrollIntoView({block: 'nearest'});
+};
+const go = d => {
+  if (d > 0) { if (pos() >= list().length - 1) S.end = true; else S.pos[S.round] = pos() + 1; }
+  else if (S.end) { S.end = false; S.pos[S.round] = list().length - 1; }
+  else S.pos[S.round] = Math.max(pos() - 1, 0);
+  paint(true);
+};
+const acts = {
+  compare,
+  retry: () => { const q = cur(); S.draft[q.id] = S.ans[q.id].t; delete S.ans[q.id]; repaintAnswer(); $('#code').focus(); },
+  wrong: () => startWrong(list().filter(i => S.miss[i])),
+  open: () => { S.end = false; S.pos[S.round] = Math.max(firstOpen(), 0); paint(true); },
+  all: () => openRound('all'),
+  restart: () => { clear(list()); S.end = false; S.pos[S.round] = 0; paint(true); }
+};
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.pick) pick(+b.dataset.pick);
+  else if (b.dataset.line) pickLine(+b.dataset.line);
+  else if (b.dataset.act) acts[b.dataset.act]();
+  else if (b.dataset.go) { S.end = false; S.pos[S.round] = list().indexOf(b.dataset.go); paint(true); }
+});
+app.addEventListener('change', e => {
+  const i = e.target.dataset.crit;
+  if (i === undefined) return;
+  const q = cur(), a = S.ans[q.id];
+  a.c[i] = e.target.checked;
+  a.r = grade(a.c);
+  setAns(q.id, a);
+  $('#status').innerHTML = writeHead(q, a);
+  app.querySelector('.track').outerHTML = track(list(), pos());
+  paintHeader(); save();
+});
+app.addEventListener('input', e => {
+  if (e.target.id === 'code') { S.draft[cur().id] = e.target.value; save(); }
+});
+sel.addEventListener('change', () => sel.value === 'wrong' ? startWrong(missed()) : openRound(sel.value));
+prev.addEventListener('click', () => go(-1));
+next.addEventListener('click', () => go(1));
+
+/* Einrücken wie in Eclipse */
+const insert = (t, s) => {
+  if (!document.execCommand('insertText', false, s)) {
+    t.setRangeText(s, t.selectionStart, t.selectionEnd, 'end');
+    t.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+};
+const lineBefore = t => t.value.slice(t.selectionStart && t.value.lastIndexOf('\n', t.selectionStart - 1) + 1, t.selectionStart);
+/* über beforeinput statt keydown, weil } auf der Schweizer Tastatur AltGr braucht */
+app.addEventListener('beforeinput', e => {
+  const t = e.target;
+  if (t.id !== 'code' || e.data !== '}' || t.selectionStart !== t.selectionEnd || !/^ *    $/.test(lineBefore(t))) return;
+  e.preventDefault();
+  t.setSelectionRange(t.selectionStart - 4, t.selectionStart);
+  insert(t, '}');
+});
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.altKey) return;
+  const t = e.target;
+  if (t.id === 'code' && !t.readOnly) {
+    const line = lineBefore(t);
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); compare(); }
+    else if (e.key === 'Enter') { e.preventDefault(); insert(t, '\n' + line.match(/^\s*/)[0] + (/\{\s*$/.test(line) ? '    ' : '')); }
+    else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert(t, '    '); }
+    else if (e.key === 'Escape') { app.querySelector('[data-act=compare]').focus(); }
+    return;
+  }
+  if (S.end || e.ctrlKey || e.metaKey || /^(TEXTAREA|SELECT|INPUT)$/.test(t.tagName)) return;
+  const q = cur();
+  if (q.typ === 'mc' && !S.ans[q.id] && e.key >= '1' && e.key <= String(q.opts.length)) { e.preventDefault(); pick(order(q)[e.key - 1]); }
+  else if (e.key === 'Enter' && S.ans[q.id] && (t.tagName !== 'BUTTON' || t.getAttribute('aria-disabled'))) { e.preventDefault(); go(1); }
+});
+
+/* ---------- Start ---------- */
+const start = d => {
+  const s = d && d.ans ? d : load();
+  S = Object.assign(fresh(), s && s.ans ? s : {});
+  paint(false);
+};
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
+}
+</script>
+</body>
+</html>

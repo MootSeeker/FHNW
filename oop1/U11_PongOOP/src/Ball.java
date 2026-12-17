@@ -52,20 +52,20 @@ public class Ball extends BewegtesObjekt {
 	public void update() {
 		super.update();
 		
-		if(x <= 0) {
+		if(x < rect.x + breite / 2) {
 			vx = -vx;
-			x = 0; 
+			x = rect.x + breite / 2; 
 		}
 		
-		if(y <= 0) {
+		if(y < rect.y + hoehe / 2) {
 			vy = -vy; 
-			y = 0; 
+			y = rect.y + hoehe / 2; 
 		}
 		
-	    if (y + (rect.height/2) > 1000) {
-	        vy = -vy;
-	        y = 1000 - (rect.height/2);
-	    }
+		if(y > rect.y + rect.height - hoehe / 2) {
+			vy = -vy; 
+			y = rect.y + rect.height - hoehe / 2; 
+		}
 	}
 
 }
