@@ -86,7 +86,7 @@ class Spickzettel {
  "gibt Sprite Objekt an Stelle xpos, ypos zurück"
                                            return new Sprite(xpos, ypos, "sweet0.png");
  "Falls timerCounter modulo 10 null entspricht"   if (timerCounter % 10 == 0) { … }
- "Falls Zufallszahl [0 1) kleiner 0.2"     if (Math.random() < 0.2) { … }
+ "Falls Zufallszahl [0 1) kleiner 0.2"     if () { … }
  "… und es sich um ein Tasty handelt (Attribut isTasty)"   && sweets[i].isTasty
  "statisches Attribut points von Klasse Sprite ins jlPoints schreiben"
                                            jlPoints.setText("Points : " + Sprite.points);
@@ -99,7 +99,7 @@ class Spickzettel {
  "Spiel beenden (pause wahr setzen)"       pause = true;
  "Nachricht auf der Konsole"               System.out.println("Leider verloren!");
  "gibt Zufallszahl zwischen von und bis zurück"
-                                           return von + (int) ((bis - von + 1) * Math.random());
+                                           
  "begrenzt Wert auf 0 bis 5"               if (index > 5) { index = 5; }  if (index < 0) { index = 0; }
  "hoehe und breite aus bild auslesen"      hoehe = bild.getHeight(null);  breite = bild.getWidth(null);
  "mit Bildmittelpunkt als Referenz zeichnen"
