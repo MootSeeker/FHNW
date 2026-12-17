@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>U2_LandscapePanel_Vorlage</name>
+	<name>U_HelloWorld</name>
 	<comment></comment>
 	<projects>
 	</projects>
@@ -16,7 +16,7 @@
 	</natures>
 	<filteredResources>
 		<filter>
-			<id>1791044656939</id>
+			<id>1790501407604</id>
 			<name></name>
 			<type>30</type>
 			<matcher>
